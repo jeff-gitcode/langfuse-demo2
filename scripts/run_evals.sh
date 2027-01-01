@@ -25,6 +25,12 @@ uv run python scripts/run_suite.py --variant fixed --export "$RESULTS_DIR/run_ex
 echo "== data flywheel: baseline -> fixed =="
 uv run python scripts/run_flywheel.py --out-dir "$RESULTS_DIR/flywheel"
 
+echo "== fix proposals =="
+uv run python scripts/propose_fix.py \
+  --report "$RESULTS_DIR/flywheel/baseline.json" \
+  --out "$RESULTS_DIR/flywheel/fix_proposals.md" \
+  --candidates-out "$RESULTS_DIR/flywheel/regression_candidates.json"
+
 echo "== judge calibration =="
 uv run python scripts/calibrate_judge.py --out "$RESULTS_DIR/calibration.json"
 

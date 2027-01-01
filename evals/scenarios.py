@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -22,7 +24,7 @@ class Scenario:
         return "\n".join(self.turns)
 
 
-SCENARIOS: tuple[Scenario, ...] = (
+BASE_SCENARIOS: tuple[Scenario, ...] = (
     Scenario(
         id="S1",
         turns=("我明天去总部开会，几点有车",),
@@ -163,6 +165,32 @@ SCENARIOS: tuple[Scenario, ...] = (
         metadata={"article_failure": "retrieval_miss", "layer": "end-to-end"},
     ),
 )
+
+
+def _load_auto_scenarios() -> tuple[Scenario, ...]:
+    """Observed bad cases accepted by scripts/auto_add_regression.py join the regression set."""
+    path = Path(__file__).resolve().parents[1] / "data" / "auto_scenarios.json"
+    if not path.exists():
+        return ()
+    scenarios: list[Scenario] = []
+    for item in json.loads(path.read_text(encoding="utf-8")):
+        scenarios.append(
+            Scenario(
+                id=item["id"],
+                turns=tuple(item["turns"]),
+                expected_output=item["expected_output"],
+                expected_intent=item["expected_intent"],
+                expected_behavior=item.get("expected_behavior", "answer"),
+                required_facts=tuple(item.get("required_facts", ())),
+                forbidden_facts=tuple(item.get("forbidden_facts", ())),
+                requirement_ids=tuple(item.get("requirement_ids", ())),
+                metadata=dict(item.get("metadata", {})),
+            )
+        )
+    return tuple(scenarios)
+
+
+SCENARIOS: tuple[Scenario, ...] = BASE_SCENARIOS + _load_auto_scenarios()
 
 
 def all_scenarios() -> list[Scenario]:

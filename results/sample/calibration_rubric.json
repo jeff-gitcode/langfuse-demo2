@@ -1,11 +1,14 @@
 {
   "summary": {
     "mode": "rubric",
+    "fixture": "data/judge_calibration.json",
     "samples": 10,
+    "labeled": 10,
+    "unlabeled": 0,
     "errors": 0,
     "exact_agreement": 1.0,
     "within_one_agreement": 1.0,
-    "note": "Synthetic labeled fixture for POC calibration; 100-sample human annotation is NOT VERIFIED."
+    "note": "Label source: data/judge_calibration.json. Real 100-sample human annotation is NOT VERIFIED unless that fixture is real human-labeled data."
   },
   "samples": [
     {
@@ -114,17 +117,17 @@
       "id": "C7",
       "human": [
         3,
-        4
+        2
       ],
       "judge": [
         3,
-        4
+        2
       ],
       "exact": true,
       "within_one": true,
       "reasons": [
         "部分事实缺少依据：['5个工作日']。",
-        "与期望回答高度接近（相似度 0.91）。"
+        "办理时限与期望矛盾：期望 ['1个工作日']，回答 ['5个工作日']。"
       ]
     },
     {

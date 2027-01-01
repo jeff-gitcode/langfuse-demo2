@@ -1,22 +1,22 @@
 # Data flywheel report
 
 - Judge mode: `rubric`
-- Scenarios: 15 (synthetic, derived from the WeChat article; not 300 real utterances)
+- Scenarios: 16 (synthetic, derived from the WeChat article; not 300 real utterances)
 
 ## Effect metrics (with 口径)
 
 | Metric | Definition | Baseline | Fixed |
 |---|---|---|---|
-| Pass rate | pass = faithfulness>=4 and intent_accuracy>=4 (1-5 rubric) on all 15 scenarios | 2/15 (13.3%) | 15/15 (100.0%) |
+| Pass rate | pass = faithfulness>=4 and intent_accuracy>=4 (1-5 rubric) on all 16 scenarios | 2/16 (12.5%) | 16/16 (100.0%) |
 | Avg faithfulness | mean judge faithfulness score | 5.0 | 5.0 |
-| Avg intent accuracy | mean judge intent_accuracy score | 2.33 | 5.0 |
-| Bad case count | judge score below threshold | 13 | 0 |
+| Avg intent accuracy | mean judge intent_accuracy score | 2.31 | 5.0 |
+| Bad case count | judge score below threshold | 14 | 0 |
 | Bad case recurrence rate | bad cases still failing after fix / baseline bad cases | - | 0.0% |
 
 ## Root-cause attribution (baseline bad cases)
 
 - `prompt_ambiguity`: 2
-- `retrieval_miss`: 4
+- `retrieval_miss`: 5
 - `routing_error`: 1
 - `slot_stuck`: 6
 
@@ -37,12 +37,13 @@
 | S12 | 明天研发园到总部的班车几点 / 开个在职证明，贷款用 | 请问用途是什么？（例如签证、贷款、租房） | `slot_stuck` | 将槽位状态写回会话上下文，用户已提供的槽位不再重复询问。 |
 | S13 | 开个证明 / 在职证明，签证用 | 请问用途是什么？（例如签证、贷款、租房） | `slot_stuck` | 将槽位状态写回会话上下文，用户已提供的槽位不再重复询问。 |
 | S15 | 总部班车几点 | 研发园→总部班车工作日发车时间：7:30、9:00、13:00、18:00。 | `retrieval_miss` | 更新知识库到最新版本、剔除旧版归档、补充别名映射（总部班车=通勤车）并调大 top_k。 |
+| S16 | 明天研发园到总部最早一班车几点 | 研发园→总部班车明天发车时间：7:30、9:00、13:00、18:00。 | `retrieval_miss` | 更新知识库到最新版本、剔除旧版归档、补充别名映射（总部班车=通勤车）并调大 top_k。 |
 
 ## Design parameters (not effect metrics)
 
 - Trace steps per turn: route -> slots -> retrieve -> generate
 - Judge dimensions: faithfulness, intent_accuracy (1-5 with reason)
-- Scenario count: 15; retrieval top_k fixed variant: 5
+- Scenario count: 16; retrieval top_k fixed variant: 5
 
 ## Not verified in this POC
 

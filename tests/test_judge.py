@@ -37,7 +37,7 @@ def test_fixed_variant_passes_judge(scenario) -> None:
     assert result.intent_accuracy.score >= 4
 
 
-@pytest.mark.parametrize("scenario_id", ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S9", "S10", "S11", "S12", "S13", "S15"])
+@pytest.mark.parametrize("scenario_id", ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S9", "S10", "S11", "S12", "S13", "S15", "S16"])
 def test_baseline_variant_fails_judge(scenario_id: str) -> None:
     result = _judge(scenario_id, "baseline")
     assert result.passed is False

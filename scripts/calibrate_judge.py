@@ -25,7 +25,12 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
 
-    samples = json.loads(Path(args.fixture).read_text(encoding="utf-8"))
+    all_samples = json.loads(Path(args.fixture).read_text(encoding="utf-8"))
+    labeled = [
+        sample for sample in all_samples
+        if sample.get("human_faithfulness") is not None and sample.get("human_intent_accuracy") is not None
+    ]
+    samples = labeled
     judge_fn = judge_rubric if args.mode == "rubric" else judge_llm
 
     def score_one(sample: dict):
@@ -80,11 +85,14 @@ def main() -> int:
     scored = total - errors
     summary = {
         "mode": args.mode,
-        "samples": total,
+        "fixture": args.fixture,
+        "samples": len(all_samples),
+        "labeled": total,
+        "unlabeled": len(all_samples) - total,
         "errors": errors,
         "exact_agreement": round(exact / scored, 4) if scored else 0.0,
         "within_one_agreement": round(within_one / scored, 4) if scored else 0.0,
-        "note": "Synthetic labeled fixture for POC calibration; 100-sample human annotation is NOT VERIFIED.",
+        "note": f"Label source: {args.fixture}. Real 100-sample human annotation is NOT VERIFIED unless that fixture is real human-labeled data.",
     }
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)

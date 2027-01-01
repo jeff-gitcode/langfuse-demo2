@@ -2,8 +2,8 @@
 
 | Variant | Scored | Errors | Exact score agreement | Within-1 agreement | Pass agreement | Rubric passed | LLM passed |
 |---|---|---|---|---|---|---|---|
-| baseline | 15 | 0 | 100.0% | 100.0% | 100.0% | 2 | 2 |
-| fixed | 15 | 0 | 100.0% | 100.0% | 100.0% | 15 | 15 |
+| baseline | 16 | 0 | 100.0% | 100.0% | 100.0% | 2 | 2 |
+| fixed | 16 | 0 | 100.0% | 100.0% | 100.0% | 16 | 16 |
 
 ## Disagreements
 

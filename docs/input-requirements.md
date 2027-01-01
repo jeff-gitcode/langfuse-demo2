@@ -39,6 +39,7 @@ The assistant pipeline has four stages: 意图识别（路由）→ 槽位填充
 | FR-19 | After a clarification question, the next turn completes the proof request. | §5 根因④ |
 | FR-20 | Empty input returns the capability guard answer. | POC guard |
 | FR-21 | Bus queries without a date default to 工作日 timetable wording. | §2 第二关 |
+| FR-22 | Newly observed bad cases are validated (baseline fails, fixed passes) and appended to the regression set; S16 (`明天研发园到总部最早一班车几点`) was ingested this way. | §6 闭环最后一环：回归测试 |
 
 ## Non-functional requirements
 

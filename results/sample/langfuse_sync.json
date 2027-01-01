@@ -1,0 +1,20 @@
+{
+  "prompt": {
+    "name": "hr-admin-judge",
+    "version": 1,
+    "labels": [
+      "production"
+    ]
+  },
+  "dataset": {
+    "name": "hr-admin-flywheel",
+    "items": 16
+  },
+  "experiment": {
+    "run_name": "fixed-rubric-20270101T094137Z",
+    "experiment_id": "7dc199005fd7241c",
+    "item_results": 16,
+    "items_passed": 16
+  },
+  "scenario_count": 16
+}

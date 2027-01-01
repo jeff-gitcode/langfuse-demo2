@@ -1,0 +1,68 @@
+"""Tests for fix proposals, labeling queue export, and auto-added scenarios."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from evals.flywheel import run_flywheel
+from evals.scenarios import all_scenarios, by_id
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_auto_added_scenario_is_loaded() -> None:
+    scenario = by_id("S16")
+    assert scenario.expected_intent == "bus"
+    assert scenario.metadata.get("observed_bad_case") == "true"
+    assert len(all_scenarios()) == 16
+
+
+def test_propose_fix_generates_markdown(tmp_path: Path) -> None:
+    report_path = tmp_path / "baseline.json"
+    run_flywheel(variant="baseline", judge_mode="rubric", output_path=report_path)
+    proposals = tmp_path / "fix_proposals.md"
+    candidates = tmp_path / "candidates.json"
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "scripts/propose_fix.py",
+            "--report",
+            str(report_path),
+            "--out",
+            str(proposals),
+            "--candidates-out",
+            str(candidates),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "bad_cases" in completed.stdout
+    text = proposals.read_text(encoding="utf-8")
+    for cause in ("routing_error", "retrieval_miss", "slot_stuck", "prompt_ambiguity"):
+        assert cause in text
+    assert json.loads(candidates.read_text(encoding="utf-8")) == []
+
+
+def test_export_labeling_queue(tmp_path: Path) -> None:
+    out = tmp_path / "queue.json"
+    subprocess.run(
+        [sys.executable, "scripts/export_labeling_queue.py", "--out", str(out)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    rows = json.loads(out.read_text(encoding="utf-8"))
+    assert len(rows) == 2 * len(all_scenarios())
+    assert all(row["human_faithfulness"] is None for row in rows)
+    assert all(row["human_intent_accuracy"] is None for row in rows)
+
+
+def test_human_labeling_template_has_null_scores() -> None:
+    template = json.loads((ROOT / "data" / "human_labeling_template.json").read_text(encoding="utf-8"))
+    assert template and template[0]["human_faithfulness"] is None

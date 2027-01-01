@@ -12,7 +12,7 @@
 | FR-08 out-of-domain guard | S8 | exact + judge | `app.py` unknown branch | — |
 | FR-09 multi-turn slots and copies | S3, S5, S9 | exact + judge | `slots.py::_extract_copies`, `merge_slots` | slot_stuck |
 | FR-10 trace steps | all | `tests/test_app.py::test_trace_contains_four_stages`, live Langfuse verify | `observability.py`, `app.py` | §3 |
-| FR-11 judge dimensions | S1–S15 | `flywheel/judge.py`, flywheel runner | `judge.py` | §4 |
+| FR-11 judge dimensions | S1–S16 | `flywheel/judge.py`, flywheel runner | `judge.py` | §4 |
 | FR-12 root-cause attribution | baseline failures | `tests/test_attribution.py`, flywheel report | `attribution.py` | §5 |
 | FR-13 judge calibration | calibration fixture | `scripts/calibrate_judge.py`, `tests/test_judge.py::test_calibration_fixture_agrees` | `judge.py` | §4 |
 | FR-14 regression gate | baseline/faulted/reverted | `scripts/prepare_regression_demo.py`, `compare_runs.py` | `compare.py` | §6, §8 |

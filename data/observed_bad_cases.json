@@ -1,0 +1,17 @@
+[
+  {
+    "id": "S16",
+    "turns": ["明天研发园到总部最早一班车几点"],
+    "expected_output": "研发园→总部班车明天发车时间：8:00、9:00、13:30、18:30。",
+    "expected_intent": "bus",
+    "expected_behavior": "answer",
+    "required_facts": ["8:00"],
+    "forbidden_facts": ["7:30"],
+    "requirement_ids": ["FR-22"],
+    "metadata": {
+      "observed_bad_case": "true",
+      "root_cause": "retrieval_miss",
+      "layer": "end-to-end"
+    }
+  }
+]

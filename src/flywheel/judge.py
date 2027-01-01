@@ -10,6 +10,8 @@ from typing import Any, Sequence
 from .config import get_settings
 from .run_context import TargetOutput
 
+JUDGE_PROMPT_VERSION = "v3"
+
 JUDGE_PROMPT = """你是一位严谨的阅卷老师。只根据给定资料和期望行为判断，不要脑补。
 用户原话：
 {question}
@@ -51,6 +53,7 @@ class JudgeResult:
     intent_accuracy: DimensionScore
     passed: bool
     mode: str = "rubric"
+    prompt_version: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -61,6 +64,7 @@ class JudgeResult:
             },
             "passed": self.passed,
             "mode": self.mode,
+            "prompt_version": self.prompt_version,
         }
 
 
@@ -87,6 +91,10 @@ def _extract_claims(answer: str) -> list[str]:
             seen.add(claim)
             ordered.append(claim)
     return ordered
+
+
+def _durations(text: str) -> set[str]:
+    return {match.group(0).replace(" ", "") for match in re.finditer(r"\d+\s?个?\s*工作日", text)}
 
 
 def _bigrams(text: str) -> set[str]:
@@ -139,6 +147,13 @@ def _intent_accuracy(
     for fact in forbidden_facts:
         if fact in output.answer:
             return DimensionScore(2, f"回答包含错误的过时事实 {fact!r}，没有真正解决用户问题。")
+    expected_durations = _durations(expected_output)
+    actual_durations = _durations(output.answer)
+    if expected_durations and actual_durations and actual_durations != expected_durations:
+        return DimensionScore(
+            2,
+            f"办理时限与期望矛盾：期望 {sorted(expected_durations)}，回答 {sorted(actual_durations)}。",
+        )
     if required_facts and all(fact in output.answer for fact in required_facts):
         return DimensionScore(4, f"包含关键事实 {list(required_facts)}，方向正确。")
     if expected_behavior == "clarify" and "？" in output.answer:
@@ -246,7 +261,7 @@ def judge_llm(
         int(payload["intent_accuracy"]["score"]), str(payload["intent_accuracy"].get("reason", ""))
     )
     passed = faithfulness.score >= threshold and intent_accuracy.score >= threshold
-    return JudgeResult(faithfulness, intent_accuracy, passed, mode="llm")
+    return JudgeResult(faithfulness, intent_accuracy, passed, mode="llm", prompt_version=JUDGE_PROMPT_VERSION)
 
 
 def judge_output(

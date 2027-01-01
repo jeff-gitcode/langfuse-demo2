@@ -10,6 +10,7 @@ local Langfuse instance for trace and score storage.
 - **Traceability:** [`docs/traceability.md`](docs/traceability.md)
 - **Evidence:** [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md)
 - **Runbook:** [`docs/demo-runbook.md`](docs/demo-runbook.md)
+- **Judge calibration:** [`docs/calibration.md`](docs/calibration.md)
 - **Template pack (reference):** `docs/pack/rebuild-from-scratch.md`, `docs/pack/template-adoption-guide.md`, `docs/pack/poc-build-prompt.md`
 
 ## What this POC demonstrates
@@ -21,6 +22,9 @@ local Langfuse instance for trace and score storage.
 | 根因归因 | Failing traces classified as `routing_error`, `retrieval_miss`, `slot_stuck`, or `prompt_ambiguity` with evidence and remediation. |
 | 进化闭环 | `baseline` variant reproduces the article's four bugs; `fixed` variant applies all four remediations; regression compare proves no old case regressed. |
 | 效果口径 | Flywheel report separates design parameters from effect metrics (pass rate, avg scores, bad-case recurrence) and lists unverified production metrics. |
+| Langfuse dataset/experiment | Scenarios pushed as dataset `hr-admin-flywheel`; fixed variant run as a Langfuse experiment with per-item evaluations; judge prompt stored as `hr-admin-judge`. |
+| Auto regression | `scripts/auto_add_regression.py` validates an observed bad case (baseline fails, fixed passes) and appends it to `data/auto_scenarios.json` (S16 added this way). |
+| Fix proposals | `scripts/propose_fix.py` turns baseline bad cases + attribution into `fix_proposals.md` and regression candidates. |
 
 ## Architecture
 
@@ -48,7 +52,7 @@ LANGFUSE_TRACING_ENABLED=0 RESULTS_DIR=results/final bash scripts/run_evals.sh
 Show the article's failures and the fixes:
 
 ```bash
-# baseline: 13/15 scenarios fail the judge across four root causes
+# baseline: 14/16 scenarios fail the judge across four root causes
 uv run python scripts/run_flywheel.py --out-dir results/flywheel
 cat results/flywheel/report.md
 
@@ -67,6 +71,14 @@ Live Langfuse verification (requires `.env` with working keys; server running):
 uv run python scripts/verify_langfuse.py
 uv run python scripts/calibrate_judge.py --mode llm --out results/live/calibration_llm.json
 uv run python scripts/compare_judges.py --out-dir results/live
+uv run python scripts/sync_langfuse.py --out results/live/langfuse_sync.json   # prompt + dataset + experiment
+```
+
+Fix proposals and auto-regression:
+
+```bash
+uv run python scripts/propose_fix.py --report results/final/flywheel/baseline.json
+uv run python scripts/auto_add_regression.py     # validates observed bad cases before appending
 ```
 
 ## Keywords, variants, faults
@@ -88,11 +100,12 @@ uv run python scripts/compare_judges.py --out-dir results/live
 | `src/flywheel/judge.py` / `attribution.py` | LLM-as-Judge (rubric + live) and four-class root-cause attribution |
 | `src/flywheel/observability.py` | Langfuse span/score emission and trace fetch |
 | `src/flywheel/config.py` / `faults.py` / `compare.py` | Settings/fixes, fault registry, regression compare |
-| `evals/` | 15 scenarios (S1–S15), adapter seam, deterministic checks, runner, flywheel |
+| `evals/` | 16 scenarios (S1–S16 incl. auto-added S16), adapter seam, deterministic checks, runner, flywheel |
 | `tests/` | Offline unit tests (router, slots, tools, app, judge, attribution, flywheel, compare, config) |
-| `scripts/` | One-command gate, probe, suite export, flywheel report, judge calibration, regression demo, live Langfuse verify |
+| `scripts/` | One-command gate, probe, suite export, flywheel report, fix proposals, judge calibration, labeling queue, auto regression, regression demo, Langfuse verify/sync/experiment |
 | `data/knowledge/`, `data/archive/`, `data/judge_calibration.json` | Synthetic handbook, latest timetable, archived stale timetable, calibration fixture |
-| `docs/` | Requirements, build contract, traceability, evidence, gate report, verification, runbook, pack docs |
+| `data/observed_bad_cases.json`, `data/auto_scenarios.json`, `data/human_labeling_template.json` | Observed bad-case intake, validated auto-added regression cases (S16), real-label fixture template |
+| `docs/` | Requirements, build contract, traceability, evidence, gate report, verification, runbook, calibration guide, pack docs |
 
 ## Observed local verification
 
@@ -100,20 +113,21 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 
 | Check | Observed result |
 |---|---|
-| `uv run pytest -q` | `100 passed`; exit 0 |
+| `uv run pytest -q` | `107 passed`; exit 0 |
 | `uv run python scripts/probe_target.py` | `target probe: 4/4 checks passed`; exit 0 |
-| `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `== all demo gates passed ==`; suite `15/15` |
-| Flywheel baseline → fixed | baseline `2/15` passed, 13 bad cases (routing 1, retrieval 4, slot 6, prompt 2); fixed `15/15` passed |
+| `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `== all demo gates passed ==`; suite `16/16` |
+| Flywheel baseline → fixed | baseline `2/16` passed, 14 bad cases (routing 1, retrieval 5, slot 6, prompt 2); fixed `16/16` passed |
 | Judge calibration (10 synthetic labeled samples) | exact agreement `1.0`, within-one `1.0` |
-| Compare baseline vs faulted (`retrieval_miss`) | exit 1; `5 scenario(s) regressed` |
+| Compare baseline vs faulted (`retrieval_miss`) | exit 1; `6 scenario(s) regressed` |
 | Compare baseline vs reverted | exit 0; `OK: no regression` |
-| Live Langfuse verify (`scripts/verify_langfuse.py`) | 15/15 traces confirmed (4 spans + 3 scores each) |
-| Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3: exact agreement 0.9, 0 errors (prompt v2: 0.33, 1 empty-content error) |
-| Rubric vs live LLM judge (`scripts/compare_judges.py`) | 30/30 runs exact agreement, pass agreement 1.0 |
+| Live Langfuse verify (`scripts/verify_langfuse.py`) | 16/16 traces confirmed (4 spans + 3 scores each) |
+| Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v1, dataset `hr-admin-flywheel` 16 items, experiment 16/16 passed |
+| Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + C7 label review: exact 1.0, 0 errors |
+| Rubric vs live LLM judge (`scripts/compare_judges.py`) | 32/32 runs exact agreement; baseline 2 vs 2 passed, fixed 16 vs 16 |
 
 ## Scope and limits
 
 - Deterministic local POC; synthetic data only. The live LLM judge is optional and not part of the offline gate.
-- Article's production 口径 (100 human-annotated judge samples, 300 real utterances, two-week windows) is **NOT VERIFIED** here; this POC uses 15 synthetic scenarios and 10 synthetic calibration samples.
+- Article's production 口径 (100 human-annotated judge samples, 300 real utterances, two-week windows) is **NOT VERIFIED** here; this POC uses 16 synthetic scenarios (one auto-ingested observed case) and 10 synthetic calibration samples; a labeling queue/template is provided for real labels.
 - UI, browser E2E, report, video, and GIF layers are omitted and recorded as not applicable.
 - GitHub Actions workflow is an authored skeleton; hosted execution is **NOT VERIFIED**.

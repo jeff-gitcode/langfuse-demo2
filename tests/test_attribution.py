@@ -22,6 +22,7 @@ def test_article_four_failures_are_attributed() -> None:
     assert baseline["S12"]["attribution"]["root_cause"] == "slot_stuck"
     assert baseline["S13"]["attribution"]["root_cause"] == "slot_stuck"
     assert baseline["S15"]["attribution"]["root_cause"] == "retrieval_miss"
+    assert baseline["S16"]["attribution"]["root_cause"] == "retrieval_miss"
 
 
 def test_passing_case_has_no_attribution() -> None:

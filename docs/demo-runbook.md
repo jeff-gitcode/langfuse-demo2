@@ -17,9 +17,9 @@ uv run python scripts/run_flywheel.py --out-dir results/flywheel
 cat results/flywheel/report.md
 ```
 
-1. Baseline run: 13 bad cases, four root causes (`routing_error` 1, `retrieval_miss` 4, `slot_stuck` 6, `prompt_ambiguity` 2).
+1. Baseline run: 14 bad cases, four root causes (`routing_error` 1, `retrieval_miss` 5, `slot_stuck` 6, `prompt_ambiguity` 2).
 2. Report table maps each bad case to evidence + remediation.
-3. Fixed run: 15/15 pass, recurrence 0%.
+3. Fixed run: 16/16 pass, recurrence 0%.
 
 ## 3. Show individual article failures
 
@@ -44,6 +44,13 @@ uv run python scripts/calibrate_judge.py
 uv run python scripts/calibrate_judge.py --mode llm --out results/live/calibration_llm.json
 uv run python scripts/compare_judges.py --out-dir results/live
 cat results/live/judge_comparison.md
+
+# Langfuse dataset + versioned judge prompt + experiment
+uv run python scripts/sync_langfuse.py --out results/live/langfuse_sync.json
+
+# fix proposals + auto regression
+uv run python scripts/propose_fix.py --report results/final/flywheel/baseline.json
+uv run python scripts/auto_add_regression.py
 ```
 
 ## 5. Regression compare

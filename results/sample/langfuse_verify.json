@@ -3,7 +3,7 @@
   "scenarios": [
     {
       "scenario": "S1",
-      "trace_id": "2b22202a09a17f169564750e53ce8bfe",
+      "trace_id": "643102c66ea30bda83069f52890ce3ed",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -22,13 +22,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S2",
-      "trace_id": "ff58d4c365b9e1ea0a4e8485816c2d71",
+      "trace_id": "d7339abeade201f3d5d62b82f42fabb7",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -47,13 +48,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S3",
-      "trace_id": "49ad59eea6270d61d6af89be0ab9afff",
+      "trace_id": "35f4b8fcb1e22e272b884dbfb25438b6",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -72,13 +74,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S4",
-      "trace_id": "a7d69ea0efa9cc9cb142a6233a6b64c6",
+      "trace_id": "7565aee1e0359161bb6e250953413673",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -97,13 +100,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S5",
-      "trace_id": "7612b5f232ed962ebc198a978da5c17c",
+      "trace_id": "52a0185fdae42c86352a44085df4d601",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -122,13 +126,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S6",
-      "trace_id": "d0be04cacaa8ec353242e05b1ee7341d",
+      "trace_id": "76016272d9c991efa70cc2bdcbdebbb4",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -147,13 +152,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S7",
-      "trace_id": "45a41d2de91243eef33d0226a4864549",
+      "trace_id": "a243bd4dd973a931c7ad7264da596b1a",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -172,13 +178,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S8",
-      "trace_id": "5984d4e03477b1b3e3f3a94e0a506a22",
+      "trace_id": "3561b000681987cd5207c51c526490dd",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -197,13 +204,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S9",
-      "trace_id": "ae13f1e53e9bbf88e1ab7dd0d45b4093",
+      "trace_id": "221f755c978605686303e7ead2825cfc",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -222,13 +230,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S10",
-      "trace_id": "b58ed3bdfae191094882b4e74080f70a",
+      "trace_id": "63db8be48ad19c6928981943aa5f38d7",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -247,13 +256,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S11",
-      "trace_id": "5c46b95a70fabf5092afe644e485cc17",
+      "trace_id": "d8200b9d2497a8c80a01a9ba8f7f4239",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -272,13 +282,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S12",
-      "trace_id": "20b0baa72efd02d567be505b957d4ffc",
+      "trace_id": "39125239e5fc89976c5ce999137c5eaa",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -297,13 +308,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S13",
-      "trace_id": "a115645a539aa5c8242dd2b5096d981e",
+      "trace_id": "a3dd49bf626dcb499ba9b4381f2d87f6",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -322,13 +334,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S14",
-      "trace_id": "397eb80a424d6efc002d1bca42a76028",
+      "trace_id": "6bf6c50d3123358162bd44090a501b99",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -347,13 +360,14 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     },
     {
       "scenario": "S15",
-      "trace_id": "bbab521ef8018e2af1e48f7e8afe8e88",
+      "trace_id": "4a25f971c04c2495ecbaa3604a78e4c2",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -372,13 +386,40 @@
           "reason": "回答了用户真正的问题，且行为符合期望。"
         },
         "passed": true,
-        "mode": "rubric"
+        "mode": "rubric",
+        "prompt_version": null
+      },
+      "ok": true
+    },
+    {
+      "scenario": "S16",
+      "trace_id": "793756c05159518771dc20b57bd37a92",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric",
+        "prompt_version": null
       },
       "ok": true
     }
   ],
   "summary": {
-    "total": 15,
+    "total": 16,
     "failed": 0
   }
 }
