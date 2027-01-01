@@ -19,7 +19,7 @@
 | Live Langfuse verify | `uv run python scripts/verify_langfuse.py` | 16/16 traces confirmed with 4 spans + 3 scores | PASS (separate live run) |
 | Langfuse prompt/dataset/experiment | `uv run python scripts/sync_langfuse.py` | prompt v1, dataset 16 items, experiment 16/16 passed | PASS (separate live run) |
 | Live-LLM regression | `prepare_regression_demo.py --judge-mode llm` | baseline 16/16, faulted 10/16 (6 regressed, exit 1), reverted 16/16 (exit 0) | PASS (separate live run) |
-| Hosted CI | GitHub Actions | runs `53129458947` on `c233280`, `53126872624` on `252e41a`, `53125467597` on `185c885`: success | PASS |
+| Hosted CI | GitHub Actions | runs `53133867976` on `c651fa0`, `53129458947` on `c233280`, `53126872624` on `252e41a`, `53125467597` on `185c885`: success | PASS |
 | GitNexus analysis | `gitnexus analyze .` | 783 nodes / 1,178 edges / 20 clusters / 28 flows; wiki: 11 module pages + 13 Other pages published | PASS |
 
 Open items: real human-labeled calibration is **NOT VERIFIED**; see `docs/gap-analysis.md`.

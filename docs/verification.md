@@ -24,7 +24,7 @@
 | `compare_runs.py .../regression-llm/faulted.json` | 1 | 6 scenario(s) regressed |
 | `compare_runs.py .../regression-llm/reverted.json` | 0 | OK: no regression |
 | `gitnexus analyze .` | 0 | 783 nodes / 1,178 edges / 20 clusters / 28 flows |
-| GitHub Actions runs `53126872624`, `53129458947` | 0 (job success) | `offline` job success on `252e41a`, `c233280` (earlier `53125467597` on `185c885`) |
+| GitHub Actions runs `53133867976`, `53129458947`, `53126872624` | 0 (job success) | `offline` job success on `c651fa0`, `c233280`, `252e41a` (earlier `53125467597` on `185c885`) |
 | `LANGFUSE_TRACING_ENABLED=0 RESULTS_DIR=results/final bash scripts/run_evals.sh` | 0 | == all demo gates passed == |
 
 ## Negative controls and failure tests

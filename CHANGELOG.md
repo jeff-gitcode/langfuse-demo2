@@ -11,7 +11,7 @@
 ## v0.2.0 (2027-01-01)
 
 ### Added
-- Hosted GitHub repository and CI verification: `https://github.com/jeff-gitcode/langfuse-demo2`; hosted runs `53125467597` (`185c885`), `53126872624` (`252e41a`), `53129458947` (`c233280`) passed (`offline` job: sync, offline tests, one-command gate).
+- Hosted GitHub repository and CI verification: `https://github.com/jeff-gitcode/langfuse-demo2`; hosted runs `53125467597` (`185c885`), `53126872624` (`252e41a`), `53129458947` (`c233280`), `53133867976` (`c651fa0`) passed (`offline` job: sync, offline tests, one-command gate).
 - Opt-in live-LLM regression compare: `scripts/prepare_regression_demo.py --judge-mode rubric|llm [--workers N]`; `scripts/pipeline.py` passes `--judge-mode llm` through to flywheel, calibration, and regression. Offline gate remains exact/rubric.
 - Live-judge regression evidence: baseline 16/16, faulted 10/16 (6 regressions → compare exit 1), reverted 16/16 (exit 0) using `JUDGE_MODE=llm`.
 - Calibration fixture expanded from 10 to 30 synthetic labeled samples; label reviews fixed C28 (faithfulness 1), C26 (copies conflict), C29 (unknown-intent guard). Rubric agreement 1.0 on 30 samples; live judge 0.9667 (29/30, residual C12).
