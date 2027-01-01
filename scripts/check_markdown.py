@@ -18,6 +18,10 @@ SKIP_REL_DIRS = ("docs/pack/",)
 def _markdown_files() -> list[Path]:
     files = [ROOT / "README.md"] if (ROOT / "README.md").exists() else []
     files.extend(sorted((ROOT / "docs").rglob("*.md")) if (ROOT / "docs").exists() else [])
+    for folder in ("prompts", "skills", ".claude/commands", ".opencode/commands"):
+        base = ROOT / folder
+        if base.exists():
+            files.extend(sorted(base.rglob("*.md")))
     return files
 
 

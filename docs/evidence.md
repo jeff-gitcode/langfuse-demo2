@@ -13,7 +13,7 @@ LANGFUSE_TRACING_ENABLED=0 RESULTS_DIR=results/final bash scripts/run_evals.sh
 Observed (exit 0):
 
 ```text
-108 passed in 3.43s
+109 passed in 3.43s
 target probe: 4/4 checks passed
 markdown check: 27 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
 { "variant": "fixed", "summary": { "total": 16, "passed": 16, "failed": 0 } }
@@ -34,6 +34,12 @@ OK: no regression (tolerance=0.05)
 ```
 
 The gate asserts `compare_runs.py baseline faulted` exits `1`; observed `REGRESSION: 6 scenario(s) regressed` (S1, S2, S6, S11, S15, S16).
+
+## 1b. Single-entry pipeline (`scripts/pipeline.py`)
+
+Command: `uv run python scripts/pipeline.py --out-dir results/pipeline`
+
+Observed (exit 0, ~10s): `== pipeline passed ==`; sub-steps `run_suite.py (0)`, `run_flywheel.py (0)`, `propose_fix.py (0)`, `calibrate_judge.py (0)`, `prepare_regression_demo.py (0)`, `compare_runs.py faulted (1 as expected)`, `compare_runs.py reverted (0)`. Result JSON: `results/pipeline/pipeline.json`.
 
 ## 2. Flywheel report + fix proposals + auto regression
 

@@ -4,7 +4,7 @@
 
 | Command | Exit | Observed |
 |---|---|---|
-| `uv run pytest -q` | 0 | 108 passed |
+| `uv run pytest -q` | 0 | 109 passed |
 | `uv run python scripts/probe_target.py` | 0 | target probe: 4/4 checks passed |
 | `uv run python scripts/check_markdown.py` | 0 | 14 files checked, 3 `docs/pack/` copies skipped, 0 problems |
 | `uv run python scripts/run_suite.py --variant fixed` | 0 | 16/16 scenarios passed |
@@ -15,6 +15,7 @@
 | `uv run python scripts/prepare_regression_demo.py` | 0 | baseline 16/16, faulted 10/16, reverted 16/16 |
 | `uv run python scripts/compare_runs.py .../baseline.json .../faulted.json` | 1 | 6 scenario(s) regressed |
 | `uv run python scripts/compare_runs.py .../baseline.json .../reverted.json` | 0 | OK: no regression |
+| `uv run python scripts/pipeline.py --out-dir results/pipeline` | 0 | `== pipeline passed ==` (suite, flywheel, fixes, calibration, regression) |
 | `uv run python scripts/verify_langfuse.py` | 0 | 16/16 traces confirmed (4 spans, 3 scores each) |
 | `uv run python scripts/calibrate_judge.py --mode llm` | 0 | prompt v3 + C7 label review: exact 1.0, 0 errors (v2: 0.33, 1 error) |
 | `uv run python scripts/compare_judges.py` | 0 | 32/32 exact score agreement; pass agreement 1.0 |

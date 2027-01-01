@@ -6,7 +6,7 @@
 
 | Gate step | Command | Observed | Status |
 |---|---|---|---|
-| Offline tests | `uv run pytest -q` | 108 passed | PASS |
+| Offline tests | `uv run pytest -q` | 109 passed | PASS |
 | Target probe | `uv run python scripts/probe_target.py` | 4/4 checks passed | PASS |
 | Markdown links | `uv run python scripts/check_markdown.py` | 27 files checked, 3 pack copies skipped, 0 problems | PASS |
 | Deterministic suite | `uv run python scripts/run_suite.py --variant fixed --export ...` | 16/16 passed, exit 0 | PASS |
@@ -15,6 +15,7 @@
 | Judge calibration | `uv run python scripts/calibrate_judge.py` | exact 1.0, within-one 1.0 (10 synthetic samples) | PASS |
 | Regression faulted | `compare_runs.py baseline faulted` | exit 1, 6 scenario(s) regressed | PASS (expected failure) |
 | Regression reverted | `compare_runs.py baseline reverted` | exit 0, `OK: no regression` | PASS |
+| Pipeline entry | `uv run python scripts/pipeline.py --out-dir results/pipeline` | `== pipeline passed ==` (7 sub-steps) | PASS (separate run) |
 | Live Langfuse verify | `uv run python scripts/verify_langfuse.py` | 16/16 traces confirmed with 4 spans + 3 scores | PASS (separate live run, not in offline gate) |
 | Langfuse prompt/dataset/experiment | `uv run python scripts/sync_langfuse.py` | prompt v1, dataset 16 items, experiment 16/16 passed | PASS (separate live run) |
 

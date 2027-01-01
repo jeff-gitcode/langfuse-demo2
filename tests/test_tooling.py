@@ -77,3 +77,16 @@ def test_markdown_check_passes() -> None:
         check=True,
     )
     assert "0 problem(s)" in completed.stdout
+
+
+def test_pipeline_suite_step_passes(tmp_path: Path) -> None:
+    completed = subprocess.run(
+        [sys.executable, "scripts/pipeline.py", "--steps", "suite", "--out-dir", str(tmp_path / "pipe")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "== pipeline passed ==" in completed.stdout
+    assert (tmp_path / "pipe" / "run_export.json").exists()
+    assert (tmp_path / "pipe" / "pipeline.json").exists()

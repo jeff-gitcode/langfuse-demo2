@@ -14,7 +14,8 @@ local Langfuse instance for trace and score storage.
 - **Gap analysis vs `ai-playwright-demo`:** [`docs/gap-analysis.md`](docs/gap-analysis.md) · **Framework notes:** [`docs/framework-notes.md`](docs/framework-notes.md) · **Lessons learned:** [`docs/lessons-learned.md`](docs/lessons-learned.md)
 - **Training docs:** [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 Quick Start](docs/05-quick-start.md) · [06 How It Works](docs/06-how-it-works.md) · [07 Scenarios](docs/07-scenarios.md) · [08 Configuration](docs/08-configuration.md) · [09 Evidence](docs/09-evidence.md) · [10 Limits](docs/10-limits.md) · [11 Quality Checklist](docs/11-quality-checklist.md)
 - **Reusable prompts (adopted from pack, 7 files):** [`prompts/`](prompts/) — `build-poc-from-scratch.md`, `generate-docs.md`, `generate-system-architecture.md`, `generate-user-journey-e2e-plan.md`, `implement-user-journey-e2e-playwright.md`, `record-user-journey-video-evidence.md`, `reuse-poc-template.md`
-- **System architecture:** [`docs/system-architecture.md`](docs/system-architecture.md)
+- **System architecture:** [`docs/system-architecture.md`](docs/system-architecture.md) · **Plan:** [`docs/poc-plan.md`](docs/poc-plan.md) · **Specs:** [`docs/current-state-spec.md`](docs/current-state-spec.md) · [`docs/target-state-spec.md`](docs/target-state-spec.md)
+- **Probes:** [`docs/runtime-probe.md`](docs/runtime-probe.md) · [`docs/live-model-probe.md`](docs/live-model-probe.md) · **Implementation prompt:** [`docs/implementation-prompt.md`](docs/implementation-prompt.md)
 - **User journeys / acceptance criteria / test matrix:** [`docs/user-journeys/README.md`](docs/user-journeys/README.md) · [`docs/acceptance-criteria/README.md`](docs/acceptance-criteria/README.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md)
 - **Template pack (reference):** `docs/pack/rebuild-from-scratch.md`, `docs/pack/template-adoption-guide.md`, `docs/pack/poc-build-prompt.md`
 
@@ -79,6 +80,12 @@ uv run python scripts/compare_judges.py --out-dir results/live
 uv run python scripts/sync_langfuse.py --out results/live/langfuse_sync.json   # prompt + dataset + experiment
 ```
 
+Single-entry pipeline:
+
+```bash
+uv run python scripts/pipeline.py --out-dir results/pipeline   # observed: == pipeline passed == (7 sub-steps, ~10s)
+```
+
 Fix proposals and auto-regression:
 
 ```bash
@@ -112,6 +119,9 @@ uv run python scripts/auto_add_regression.py     # validates observed bad cases 
 | `data/observed_bad_cases.json`, `data/auto_scenarios.json`, `data/human_labeling_template.json` | Observed bad-case intake, validated auto-added regression cases (S16), real-label fixture template |
 | `docs/` | Requirements, build contract, traceability, system architecture, UJ/AC/test matrix, calibration, evidence, gate report, verification, runbook, gap analysis, framework notes, lessons learned, training docs 01–11, upstream pack copies |
 | `prompts/` | 7 reusable prompts adopted from the pack (external pack paths annotated) |
+| `.claude/commands/`, `.opencode/commands/` | Adopted slash commands (`build-poc-from-scratch.md`, `reuse-poc-template.md`) adapted to pack location |
+| `skills/data-flywheel/` | Repo-local skill for extending the target/flywheel/judge/regression workflow |
+| `scripts/pipeline.py` | Single-entry pipeline: suite → flywheel → fixes → calibration → regression, prints `== pipeline passed ==` |
 
 ## Observed local verification
 
@@ -119,7 +129,7 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 
 | Check | Observed result |
 |---|---|
-| `uv run pytest -q` | `108 passed`; exit 0 |
+| `uv run pytest -q` | `109 passed`; exit 0 |
 | `uv run python scripts/probe_target.py` | `target probe: 4/4 checks passed`; exit 0 |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `== all demo gates passed ==`; suite `16/16` |
 | Flywheel baseline → fixed | baseline `2/16` passed, 14 bad cases (routing 1, retrieval 5, slot 6, prompt 2); fixed `16/16` passed |
@@ -128,6 +138,8 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 | Compare baseline vs reverted | exit 0; `OK: no regression` |
 | Live Langfuse verify (`scripts/verify_langfuse.py`) | 16/16 traces confirmed (4 spans + 3 scores each) |
 | Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v1, dataset `hr-admin-flywheel` 16 items, experiment 16/16 passed |
+| Pipeline (`scripts/pipeline.py`) | `== pipeline passed ==`; suite/flywheel/fixes/calibration/regression all ok |
+| Markdown check (`scripts/check_markdown.py`) | 45 files checked, 3 `docs/pack/` copies skipped, 0 problems |
 | Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + C7 label review: exact 1.0, 0 errors |
 | Rubric vs live LLM judge (`scripts/compare_judges.py`) | 32/32 runs exact agreement; baseline 2 vs 2 passed, fixed 16 vs 16 |
 
