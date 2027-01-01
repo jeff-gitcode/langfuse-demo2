@@ -66,3 +66,14 @@ def test_export_labeling_queue(tmp_path: Path) -> None:
 def test_human_labeling_template_has_null_scores() -> None:
     template = json.loads((ROOT / "data" / "human_labeling_template.json").read_text(encoding="utf-8"))
     assert template and template[0]["human_faithfulness"] is None
+
+
+def test_markdown_check_passes() -> None:
+    completed = subprocess.run(
+        [sys.executable, "scripts/check_markdown.py"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "0 problem(s)" in completed.stdout

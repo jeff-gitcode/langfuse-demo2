@@ -12,6 +12,8 @@ local Langfuse instance for trace and score storage.
 - **Runbook:** [`docs/demo-runbook.md`](docs/demo-runbook.md)
 - **Judge calibration:** [`docs/calibration.md`](docs/calibration.md)
 - **Gap analysis vs `ai-playwright-demo`:** [`docs/gap-analysis.md`](docs/gap-analysis.md)
+- **System architecture:** [`docs/system-architecture.md`](docs/system-architecture.md)
+- **User journeys / acceptance criteria / test matrix:** [`docs/user-journeys/README.md`](docs/user-journeys/README.md) · [`docs/acceptance-criteria/README.md`](docs/acceptance-criteria/README.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md)
 - **Template pack (reference):** `docs/pack/rebuild-from-scratch.md`, `docs/pack/template-adoption-guide.md`, `docs/pack/poc-build-prompt.md`
 
 ## What this POC demonstrates
@@ -114,7 +116,7 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 
 | Check | Observed result |
 |---|---|
-| `uv run pytest -q` | `107 passed`; exit 0 |
+| `uv run pytest -q` | `108 passed`; exit 0 |
 | `uv run python scripts/probe_target.py` | `target probe: 4/4 checks passed`; exit 0 |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `== all demo gates passed ==`; suite `16/16` |
 | Flywheel baseline → fixed | baseline `2/16` passed, 14 bad cases (routing 1, retrieval 5, slot 6, prompt 2); fixed `16/16` passed |
