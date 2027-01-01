@@ -112,9 +112,9 @@ Observed (exit 0): prompt `hr-admin-judge` v1 (`production`, config `prompt_vers
 ## 6. Hosted CI (GitHub Actions)
 
 - **Remote:** `https://github.com/jeff-gitcode/langfuse-demo2` (public repository, created and pushed 2027-01-01).
-- **Run `53125467597`** on commit `185c885b4b7e9d67dd70d47664758096734c992e` — conclusion **success**, job `offline` (steps: checkout, setup-uv, sync dependencies, offline tests, one-command gate). URL: `https://github.com/jeff-gitcode/langfuse-demo2/actions/runs/53125467597`.
-- Snapshot: `results/sample/hosted_ci.json`.
-- A second hosted run was triggered by the final code commit of this batch (live-regression + judge-rules) — recorded in `docs/gap-analysis.md` after push; docs-only commits are filtered out by the workflow `push.paths`.
+- **Run `53125467597`** on commit `185c885b4b7e9d67dd70d47664758096734c992e` (initial v0.1.0 tree) — conclusion **success**, job `offline` 7s (steps: checkout, setup-uv, sync dependencies, offline tests, one-command gate). URL: `https://github.com/jeff-gitcode/langfuse-demo2/actions/runs/53125467597`.
+- **Run `53126872624`** on commit `252e41a251b146b69b940f8b25f9d93ed38c82e4` (live-LLM regression + judge rules + 30-sample calibration code batch) — conclusion **success**, job `offline` 12s (same steps, 112 tests). URL: `https://github.com/jeff-gitcode/langfuse-demo2/actions/runs/53126872624`.
+- Snapshot: `results/sample/hosted_ci.json`. Docs-only commits are filtered out by the workflow `push.paths`.
 
 ## 7. Live-LLM regression compare (opt-in)
 
