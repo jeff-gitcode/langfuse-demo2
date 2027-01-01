@@ -16,7 +16,7 @@ Status as of 2027-01-01 (observed local runs; details in [evidence.md](evidence.
 - [x] Optional live evidence observed: Langfuse traces 16/16, prompt v2, dataset 16, experiment 16/16; rubric vs live judge baseline 87.5% exact / 100% within-1 / 100% pass, fixed 100%.
 - [x] Evidence retention policy recorded; small snapshots committed under `results/sample/`, generated outputs ignored.
 - [x] Prompts adopted (7 files under `prompts/`), pack copies under `docs/pack/`, links validated.
-- [x] Training docs 01–11, framework notes, lessons learned present.
+- [x] Training docs 01–11, framework notes, lessons learned, experience notes present.
 - [x] GitNexus wiki regenerated in English (10 module pages + overview + curated index) under `docs/wiki/`; batch-eval + recurrence tooling implemented + tested.
 - [x] Remote + hosted CI verified — `jeff-gitcode/langfuse-demo2`; runs `53125467597`, `53126872624`, `53129458947` success.
 - [ ] Real human calibration / 300 real utterances — **NOT VERIFIED**.
