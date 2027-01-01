@@ -1,7 +1,7 @@
 # System Architecture — `poc-data-flywheel` (Langfuse Data Flywheel POC)
 
 - **Method:** `jeff-explore-code-skill` `/gap`-style investigation using the installed `codegraph` CLI fallback (the skill/MCP is not installed here): `codegraph init --local-only -y .`, `codegraph sync .`, `codegraph explore "run_target judge_output attribute_failure run_flywheel" -p .`, `codegraph explore "run_suite make_case_for evaluate_case" -p .`, `codegraph explore "propose_fix compare_judges calibrate_judge auto_add_regression" -p .`, plus file:line reads and git history.
-- **Observed index:** 45 files, 436 nodes, 912 edges (codegraph 1.6.4, `node:sqlite`). **NOT VERIFIED:** `codegraph_explore` MCP tool (not exposed), GitNexus cross-repo/PR/blame, hosted CI.
+- **Observed index:** codegraph 1.6.4 / `node:sqlite`: 45 files, 436 nodes, 912 edges; GitNexus 1.6.12: 783 nodes, 1,178 edges, 20 clusters, 28 flows (indexed commit `185c885`). **NOT VERIFIED:** `codegraph_explore` MCP tool (not exposed), GitNexus cross-repo/PR/blame, GitNexus wiki publication.
 - **Evidence basis:** observed local runs recorded in `docs/evidence.md` (2027-01-01); inference is labelled as such.
 
 ## Part I — System Architecture
@@ -106,9 +106,10 @@ flowchart LR
 | Fix proposals | `scripts/propose_fix.py:41` | markdown proposals + regression candidates |
 | Calibration | `scripts/calibrate_judge.py:20` | rubric/live agreement vs labeled fixture |
 | Judge comparison | `scripts/compare_judges.py:114` | rubric vs live judge on all scenarios |
-| Regression demo | `scripts/prepare_regression_demo.py:17`, `scripts/compare_runs.py:18`, `src/flywheel/compare.py:8` | faulted exits 1 / reverted exits 0 |
+| Regression demo | `scripts/prepare_regression_demo.py:17` (`--judge-mode rubric\|llm`), `scripts/compare_runs.py:18`, `src/flywheel/compare.py:8` | exact (gate) or judge-driven; faulted exits 1 / reverted exits 0 |
 | Auto regression | `scripts/auto_add_regression.py:53`, `evals/scenarios.py::_load_auto_scenarios` | validate baseline-fail/fixed-pass then append |
 | Markdown check | `scripts/check_markdown.py:55` | link/fence validation in gate (skips `docs/pack/` upstream copies) |
+| Pipeline | `scripts/pipeline.py:23` | single entry: suite → flywheel → fixes → calibration → regression (`--judge-mode llm` opt-in) |
 | Live Langfuse | `scripts/verify_langfuse.py:47`, `scripts/sync_langfuse.py:154` | trace/score + prompt/dataset/experiment verification |
 | CI | `.github/workflows/ci.yml` | offline pytest + probe + gate; hosted execution **NOT VERIFIED** |
 | Tests | `tests/` (10 files), `evals/test_smoke.py`, `evals/test_e2e.py` | offline unit/contract tests |
@@ -116,11 +117,11 @@ flowchart LR
 ### Git / evidence context
 
 - Commits: `7074328` initial build, `4fe2f94` 15 scenarios + live judge v3, `1525b25` Langfuse dataset/experiment + auto regression, `da04f58` gap analysis; working tree at HEAD includes this P0 gap closure. No remote configured; hosted CI **NOT VERIFIED**.
-- Observed local state: 108 tests passed; 16 scenarios (baseline 2/16, fixed 16/16); regression faulted 10/16 (6 regressed); live Langfuse 16/16 traces + experiment 16/16; calibration rubric 1.0 / live v3 1.0 (10 synthetic samples); rubric-vs-LLM 32/32 exact.
+- Observed local state: 112 tests passed; 16 scenarios (baseline 2/16, fixed 16/16); regression faulted 10/16 (6 regressed); live Langfuse 16/16 traces + experiment 16/16; calibration rubric 1.0 / live v3 0.9667 (30 synthetic samples, residual C12); rubric-vs-LLM 32/32 exact; live-LLM regression verified (baseline 16/16, faulted 10/16, reverted 16/16). Hosted CI run `53125467597` on `185c885` success.
 
 ### Gaps, risks, limits (see `docs/gap-analysis.md`)
 
-- **NOT VERIFIED:** real 30–100 human labels / 300 real utterances; live-LLM-driven regression gate; hosted CI; production two-week windows; `codegraph_explore` MCP; GitNexus/PR/blame.
+- **NOT VERIFIED:** real 30–100 human labels / 300 real utterances; production two-week windows; GitNexus wiki publication and PR/blame; `codegraph_explore` MCP.
 - Accepted scope omissions: UI/dashboard, Playwright E2E/Allure, video/GIF, Promptfoo/MCP (backend/CLI target).
 - Known documentation gaps remaining after P0: training docs 01–11, prompt library adoption, skills/README wiki, reflective docs, remote/hosted CI, optional pipeline CLI.
 - Risk: live judge is stricter than rubric on edge wording; calibration fixture is synthetic — real labels may change anchors; keep prompt versioning + label-review discipline.

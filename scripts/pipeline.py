@@ -50,6 +50,7 @@ def main() -> int:
         help=f"Comma-separated subset of: {', '.join(STEPS)}",
     )
     parser.add_argument("--judge-mode", choices=("rubric", "llm"), default="rubric")
+    parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
 
     selected = [step.strip() for step in args.steps.split(",") if step.strip()]
@@ -90,9 +91,10 @@ def main() -> int:
             cal_args += ["--mode", "llm"]
         results.append(_run("scripts/calibrate_judge.py", cal_args))
     if "regression" in selected:
-        results.append(
-            _run("scripts/prepare_regression_demo.py", ["--out-dir", str(out_dir / "regression-demo")])
-        )
+        regression_args = ["--out-dir", str(out_dir / "regression-demo")]
+        if args.judge_mode == "llm":
+            regression_args += ["--judge-mode", "llm", "--workers", str(args.workers)]
+        results.append(_run("scripts/prepare_regression_demo.py", regression_args))
         baseline = str(out_dir / "regression-demo" / "baseline.json")
         faulted = str(out_dir / "regression-demo" / "faulted.json")
         reverted = str(out_dir / "regression-demo" / "reverted.json")

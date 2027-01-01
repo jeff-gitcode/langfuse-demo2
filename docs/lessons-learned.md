@@ -19,6 +19,11 @@ Problems actually hit while building this POC and how they were fixed (all obser
 | 13 | Accidental `pkill -f compare_judges.py` killed the running shell because the pattern matched its own command line. | Use bracketed patterns (`[c]ompare_judges`) or pgrep PIDs; restarted the live job cleanly. |
 | 14 | Adding observed case S16 changed scenario/test counts across docs and tests. | Auto-ingestion validates baseline-fails/fixed-passes first; counts updated in tests and evidence docs; gap-analysis caught a stale `13/15` line, now validated by the markdown/evidence process. |
 | 15 | Doc numbers drifted after test/scenario additions. | Re-run gate after changes and update `README.md`, `docs/evidence.md`, `docs/gate-report.md`, `docs/verification.md` from the observed output. |
+| 16 | `git push --tags` over HTTPS failed (`could not read Username`) even after `gh auth setup-git`. | `gh repo create --source=. --push` works; push branches via gh-authenticated remote and tags with the API/token flow; hosted CI verified separately. |
+| 17 | Expanded 30-sample synthetic calibration surfaced 3 live-judge disagreements. | C26 (wrong copies) and C29 (out-of-domain answer) were label issues: added copies-conflict + unknown-intent rules to the rubric and reviewed labels. C12 (mixed-direction times) recorded as an honest residual: rubric 1.0, live 0.9667. |
+| 18 | Live-LLM regression over 3 runs would be ~48 sequential model calls. | `prepare_regression_demo.py --judge-mode llm --workers 4` uses a thread pool; observed baseline 16/16, faulted 10/16, reverted 16/16 in a few minutes. |
+| 19 | `gitnexus wiki` failed with `opencode` CLI (`Unrecognized flag: --dir`), then `custom` provider (`MissingSessionID`), then streaming resulted in `empty streaming response` / `empty content from upstream` (reasoning model). | Local proxy injected `x-opencode-session` + `Authorization`, converted stream to non-stream upstream with `max_tokens>=6000` and retries; pages began generating into `.gitnexus/wiki/`. Wiki publication remains optional/NOT VERIFIED until a run completes. |
+| 20 | `pkill -f <pattern>` twice killed the running shell because the pattern matched its own command line. | Use bracketed patterns or PID files (`/tmp/oc-proxy.pid`), and avoid putting the same literal command in the same shell invocation. |
 
 Process lessons:
 

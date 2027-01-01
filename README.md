@@ -5,6 +5,8 @@ A deterministic, offline-first POC implementing the data flywheel described in t
 using a synthetic HR admin assistant ("行政小助手": 开证明 / 查班车) as the target and a real
 local Langfuse instance for trace and score storage.
 
+- **Repository:** [github.com/jeff-gitcode/langfuse-demo2](https://github.com/jeff-gitcode/langfuse-demo2) — hosted CI verified (run `53125467597` on `185c885`).
+- **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
 - **Source requirements:** [`docs/input-requirements.md`](docs/input-requirements.md)
 - **Build contract:** [`docs/build-contract.md`](docs/build-contract.md)
 - **Traceability:** [`docs/traceability.md`](docs/traceability.md)
@@ -129,23 +131,25 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 
 | Check | Observed result |
 |---|---|
-| `uv run pytest -q` | `109 passed`; exit 0 |
+| `uv run pytest -q` | `112 passed`; exit 0 |
 | `uv run python scripts/probe_target.py` | `target probe: 4/4 checks passed`; exit 0 |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `== all demo gates passed ==`; suite `16/16` |
 | Flywheel baseline → fixed | baseline `2/16` passed, 14 bad cases (routing 1, retrieval 5, slot 6, prompt 2); fixed `16/16` passed |
-| Judge calibration (10 synthetic labeled samples) | exact agreement `1.0`, within-one `1.0` |
+| Judge calibration (30 synthetic labeled samples) | rubric: exact `1.0`; live judge v3: exact `0.9667` (29/30), 0 errors |
 | Compare baseline vs faulted (`retrieval_miss`) | exit 1; `6 scenario(s) regressed` |
 | Compare baseline vs reverted | exit 0; `OK: no regression` |
 | Live Langfuse verify (`scripts/verify_langfuse.py`) | 16/16 traces confirmed (4 spans + 3 scores each) |
 | Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v1, dataset `hr-admin-flywheel` 16 items, experiment 16/16 passed |
 | Pipeline (`scripts/pipeline.py`) | `== pipeline passed ==`; suite/flywheel/fixes/calibration/regression all ok |
 | Markdown check (`scripts/check_markdown.py`) | 45 files checked, 3 `docs/pack/` copies skipped, 0 problems |
-| Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + C7 label review: exact 1.0, 0 errors |
+| Hosted CI (GitHub Actions) | run `53125467597` on `185c885`: success (`offline` job: sync, tests, gate) |
+| Live-LLM regression compare (`--judge-mode llm`) | baseline 16/16, faulted 10/16 (6 regressed, compare exit 1), reverted 16/16 (exit 0) |
+| Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + label reviews (C7/C26/C29): exact 0.9667 (29/30), 0 errors; residual C12 documented |
 | Rubric vs live LLM judge (`scripts/compare_judges.py`) | 32/32 runs exact agreement; baseline 2 vs 2 passed, fixed 16 vs 16 |
 
 ## Scope and limits
 
 - Deterministic local POC; synthetic data only. The live LLM judge is optional and not part of the offline gate.
-- Article's production 口径 (100 human-annotated judge samples, 300 real utterances, two-week windows) is **NOT VERIFIED** here; this POC uses 16 synthetic scenarios (one auto-ingested observed case) and 10 synthetic calibration samples; a labeling queue/template is provided for real labels.
+- Article's production 口径 (100 human-annotated judge samples, 300 real utterances, two-week windows) is **NOT VERIFIED** here; this POC uses 16 synthetic scenarios (one auto-ingested observed case) and 30 synthetic calibration samples (model-authored labels pending human review); a labeling queue/template is provided for real labels.
 - UI, browser E2E, report, video, and GIF layers are omitted and recorded as not applicable.
-- GitHub Actions workflow is an authored skeleton; hosted execution is **NOT VERIFIED**.
+- Hosted GitHub Actions CI is verified on `jeff-gitcode/langfuse-demo2` (run `53125467597`, commit `185c885`).

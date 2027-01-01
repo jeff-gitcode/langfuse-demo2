@@ -102,3 +102,31 @@ def test_invalid_judge_mode_raises() -> None:
             expected_output=scenario.expected_output,
             mode="magic",
         )
+
+
+def test_rubric_penalises_conflicting_copies() -> None:
+    output = TargetOutput(
+        answer="可以开具收入证明（签证用），2份；需财务复核，3 个工作日内办结。",
+        intent="proof",
+        retrieval_context=("收入证明：需财务复核，3 个工作日内办结；份数默认 1 份。",),
+    )
+    result = judge_rubric(
+        output,
+        turns=("开个收入证明，签证用",),
+        expected_intent="proof",
+        expected_output="可以开具收入证明（签证用），1份；需财务复核，3 个工作日内办结。",
+        required_facts=("收入证明", "签证", "3 个工作日"),
+    )
+    assert result.intent_accuracy.score == 2
+
+
+def test_rubric_flags_out_of_domain_answer_for_unknown_intent() -> None:
+    output = TargetOutput(answer="今天晴。", intent="unknown", retrieval_context=None)
+    result = judge_rubric(
+        output,
+        turns=("今天天气怎么样",),
+        expected_intent="unknown",
+        expected_output="我可以帮您办理在职/收入证明，或查询班车时刻，请说明需求。",
+    )
+    assert result.faithfulness.score == 1
+    assert result.passed is False

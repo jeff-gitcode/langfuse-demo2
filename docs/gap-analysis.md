@@ -12,8 +12,8 @@
 
 | Metric | `langfuse-demo2` | `ai-playwright-demo` |
 |---|---|---|
-| Tracked files | 82 (+ codegraph index, ignored) | 164 |
-| Commits | 3 | 24 |
+| Tracked files | 130 (+ codegraph/gitnexus indexes, ignored) | 164 |
+| Commits | 8 + v0.2.0 batch | 24 |
 | Stack | Python 3.14 / uv / pytest / Langfuse 5.3 SDK / OpenCode | Node ESM / Playwright / TypeScript / node:test / Ollama / Promptfoo |
 | `src` files | 14 (`flywheel`: router, slots, app, judge, attribution, observability, …) | 10 (`cli-runner`, `mcp-runner`, `live-agent`, `report`, …) |
 | `scripts` | 13 | 17 |
@@ -25,7 +25,7 @@
 | Browser E2E / Allure / video | none | Playwright specs + E2E config + Allure + >300s video + GIF |
 | Live model / MCP / Promptfoo | live LLM judge + Langfuse traces/dataset/experiment | Ollama live agent + Promptfoo + Playwright MCP |
 | Evidence scope | Level A gate + live Langfuse layer (`docs/input-requirements.md:6`, `docs/build-contract.md:50-57`) | Level A + Level B UI/E2E/Allure + video + live/Promptfoo/MCP (`docs/build-contract.md:4,18-21`) |
-| Remote / hosted CI | no remote, hosted **NOT VERIFIED** | origin + hosted CI verified |
+| Remote / hosted CI | origin `github.com/jeff-gitcode/langfuse-demo2`; hosted CI run `53125467597` verified | origin + hosted CI verified |
 
 Reference gap analysis: `ai-playwright-demo/docs/gap-analysis.md` (10 rounds, G-1…G-19).
 
@@ -42,9 +42,9 @@ Reference gap analysis: `ai-playwright-demo/docs/gap-analysis.md` (10 rounds, G-
 | G-7 | No target UI / dashboard | ref `target_app/server.mjs`, `dashboard.mjs`; ours CLI + JSON only | **Scope-driven omission** | Add a thin Streamlit/FastAPI view over `results/` + Langfuse if demo needs UI |
 | G-8 | No Playwright E2E / Allure / video artifacts | ref `tests/login.spec.ts`, `tests/e2e/`, `playwright*.config.ts`, `assets/user-journey.gif` | **Scope-driven omission** | Not natural for a backend/CLI target; skip or replace with Langfuse UI screenshots |
 | G-9 | No Promptfoo / MCP / local-agent equivalents | ref `evals/promptfoo/`, `scripts/probe_mcp.mjs`, `run_local_agent.mjs`, `probe_live_model.mjs` | **Different-domain equivalent (not a defect)** — ours has `scripts/calibrate_judge.py --mode llm`, `compare_judges.py`, `sync_langfuse.py` (dataset + experiment) | Optional: add Promptfoo-style multi-model judge comparison if needed |
-| G-10 | No wiki / GitNexus graph docs | ref `docs/wiki/` (~many pages), `.gitnexus/` indexes; ours none | **Optional documentation gap** | Run gitnexus and generate `docs/wiki/` if publishable docs are wanted |
+| G-10 | No wiki / GitNexus graph docs | ref `docs/wiki/` (~many pages), `.gitnexus/` indexes; ours none | **PARTIAL (P3, 2027-01-01)** — GitNexus analysis done (783 nodes / 1,178 edges / 20 clusters / 28 flows); wiki generation attempts blocked on reasoning-model streaming (evidence §8); publication **NOT VERIFIED** | — |
 | G-11 | No Markdown link validator | ref `scripts/check_markdown.mjs`; our gate does not check docs links | **CLOSED (P0, 2027-01-01)** — `scripts/check_markdown.py` added and wired into `scripts/run_evals.sh`; observed `10 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)` |
-| G-12 | No remote / published hosted CI | `git remote -v` empty; ours 3 local commits; ref has origin + hosted run IDs | **Environment/authorization gap (Informational)** — reported honestly as NOT VERIFIED | Add remote, push, confirm `ci.yml` on GitHub Actions |
+| G-12 | No remote / published hosted CI | `git remote -v` empty; ours 3 local commits; ref has origin + hosted run IDs | **CLOSED (P3, 2027-01-01)** — public repo `jeff-gitcode/langfuse-demo2`; hosted CI run `53125467597` on `185c885` success | — |
 | G-13 | Thin AGENTS.md / CLAUDE.md | ours 9 lines; ref 5.8 KB / 4.6 KB with commands, conventions, tooling rules | **CLOSED (P0, 2027-01-01)** — `AGENTS.md` / `CLAUDE.md` expanded with commands, live-layer rules, conventions, map |
 | G-14 | Reflective/process docs missing | ref has `current-state-spec`, `target-state-spec`, `lessons-learned`, `experience`, `framework-notes`, `poc-plan`, `implementation-prompt`, `runtime-probe`, `live-model-probe`; ours has evidence/gate/verification/runbook/calibration | **CLOSED (P1+P2, 2027-01-01)** — `framework-notes.md`, `lessons-learned.md`, `poc-plan.md`, `current-state-spec.md`, `target-state-spec.md`, `implementation-prompt.md`, `runtime-probe.md`, `live-model-probe.md` added |
 | G-15 | Layout deviations from starter | Ours: package `src/flywheel` (renamed from `poc_demo`), `docs/pack/` copies, `langfuse`/`openai`/`python-dotenv` deps, `results/sample` snapshots only | **Documented deviation (not a defect)** — `docs/build-contract.md` mapping table; reference documents its Node-stack deviation the same way | None |
@@ -63,6 +63,10 @@ Closed after P0: **G-3** (training docs 01–11), **G-5** (7 reusable prompts ad
 ## P2 closure (2027-01-01)
 
 Closed: **G-6** commands + repo-local skill, **G-14** residual specs/probes, **G-16** `scripts/pipeline.py`. Markdown checker extended to `prompts/`, `skills/`, `.claude/commands/`, `.opencode/commands/` (45 md files checked, 0 problems). Observed pipeline run: `== pipeline passed ==` (suite, flywheel, fixes, calibration, regression; ~10s). Remaining open: G-10 gitnexus wiki (optional), G-12 remote/hosted CI (authorization), real human calibration (needs real labels), live-LLM regression gate (optional); scope-driven G-1/G-7/G-8/G-9 are recorded omissions; G-15 is a documented deviation. Tagged `v0.1.0`.
+
+## P3 closure (2027-01-01)
+
+Closed: **G-12** hosted CI verified (`53125467597` on `185c885`); **live-LLM regression gate** (opt-in `--judge-mode llm`; baseline 16/16, faulted 10/16 → compare exit 1, reverted 16/16 → exit 0); **calibration depth** expanded 10 → 30 synthetic labeled samples with label reviews (rubric 1.0, live 0.9667, residual C12). **G-10** is partial: GitNexus analysis done, wiki generation attempts blocked on the reasoning-model streaming/proxy path; publication remains **NOT VERIFIED**. Real human labels remain the only substantive **NOT VERIFIED** item requiring external input.
 
 ## Why there are "so many gaps" vs `ai-playwright-demo`
 

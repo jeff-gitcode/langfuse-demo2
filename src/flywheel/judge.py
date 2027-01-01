@@ -97,6 +97,10 @@ def _durations(text: str) -> set[str]:
     return {match.group(0).replace(" ", "") for match in re.finditer(r"\d+\s?个?\s*工作日", text)}
 
 
+def _copies(text: str) -> set[str]:
+    return {match.group(0).replace(" ", "") for match in re.finditer(r"\d+\s?份", text)}
+
+
 def _bigrams(text: str) -> set[str]:
     clean = re.sub(r"\s+", "", text)
     return {clean[i : i + 2] for i in range(len(clean) - 1)} if len(clean) > 1 else {clean}
@@ -114,7 +118,15 @@ def _faithfulness(
     *,
     turns: Sequence[str],
     retrieval_context: Sequence[str] | None,
+    expected_intent: str | None = None,
+    expected_output: str | None = None,
 ) -> DimensionScore:
+    if (
+        expected_intent == "unknown"
+        and expected_output is not None
+        and answer.strip() != expected_output.strip()
+    ):
+        return DimensionScore(1, "超出范围/未知意图的回答不是能力说明，且没有检索资料支撑。")
     claims = _extract_claims(answer)
     if not claims:
         return DimensionScore(5, "回答没有需要资料支撑的事实性声明。")
@@ -154,6 +166,13 @@ def _intent_accuracy(
             2,
             f"办理时限与期望矛盾：期望 {sorted(expected_durations)}，回答 {sorted(actual_durations)}。",
         )
+    expected_copies = _copies(expected_output)
+    actual_copies = _copies(output.answer)
+    if expected_copies and actual_copies and actual_copies != expected_copies:
+        return DimensionScore(
+            2,
+            f"份数与期望矛盾：期望 {sorted(expected_copies)}，回答 {sorted(actual_copies)}。",
+        )
     if required_facts and all(fact in output.answer for fact in required_facts):
         return DimensionScore(4, f"包含关键事实 {list(required_facts)}，方向正确。")
     if expected_behavior == "clarify" and "？" in output.answer:
@@ -178,7 +197,13 @@ def judge_rubric(
     pass_threshold: int | None = None,
 ) -> JudgeResult:
     threshold = pass_threshold or get_settings().judge_pass_threshold
-    faithfulness = _faithfulness(output.answer, turns=turns, retrieval_context=output.retrieval_context)
+    faithfulness = _faithfulness(
+        output.answer,
+        turns=turns,
+        retrieval_context=output.retrieval_context,
+        expected_intent=expected_intent,
+        expected_output=expected_output,
+    )
     intent_accuracy = _intent_accuracy(
         output,
         expected_intent=expected_intent,

@@ -18,5 +18,5 @@ Build a Langfuse-backed data-flywheel POC from the source article: Trace → LLM
 6. **Automation** — auto regression intake (S16), fix proposals, calibration labeling queue/template, Langfuse dataset + versioned prompt + experiment.
 7. **Gap closure** — `docs/gap-analysis.md` P0 (architecture, UJ/AC/test matrix, markdown gate, AGENTS) and P1 (prompts, framework notes, lessons learned, training docs 01–11); now P2 (pipeline entry, commands/skill, residual specs/probes, v0.1.0 tag).
 
-## Open items
-See `docs/gap-analysis.md`: G-10 gitnexus wiki (optional), G-12 remote/hosted CI (needs authorization), real human calibration (needs real labels), scope omissions G-1/G-7/G-8/G-9, live-LLM regression gate (optional).
+## Open items (after P3)
+See `docs/gap-analysis.md`: G-10 GitNexus wiki publication (index done, wiki attempts blocked), real human calibration (needs real labels; residual C12), scope omissions G-1/G-7/G-8/G-9. Closed in P3: G-12 hosted CI (`53125467597`), live-LLM regression gate, 30-sample calibration expansion.

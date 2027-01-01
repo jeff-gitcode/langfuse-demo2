@@ -90,3 +90,32 @@ def test_pipeline_suite_step_passes(tmp_path: Path) -> None:
     assert "== pipeline passed ==" in completed.stdout
     assert (tmp_path / "pipe" / "run_export.json").exists()
     assert (tmp_path / "pipe" / "pipeline.json").exists()
+
+
+def test_judge_mode_regression_uses_rubric(tmp_path: Path) -> None:
+    out = tmp_path / "judged-regression"
+    import os
+
+    env = {**os.environ, "LANGFUSE_TRACING_ENABLED": "0"}
+    subprocess.run(
+        [
+            sys.executable,
+            "scripts/prepare_regression_demo.py",
+            "--judge-mode",
+            "rubric",
+            "--workers",
+            "4",
+            "--out-dir",
+            str(out),
+        ],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    faulted = json.loads((out / "faulted.json").read_text(encoding="utf-8"))
+    reverted = json.loads((out / "reverted.json").read_text(encoding="utf-8"))
+    assert faulted["summary"]["failed"] == 6
+    assert reverted["summary"]["failed"] == 0
+    assert faulted["judge_mode"] == "rubric"

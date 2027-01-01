@@ -1,0 +1,90 @@
+{
+  "out_dir": "/mnt/d/dev/langfuse-demo2/results/pipeline",
+  "steps": [
+    "suite",
+    "flywheel",
+    "fixes",
+    "calibration",
+    "regression"
+  ],
+  "judge_mode": "rubric",
+  "results": [
+    {
+      "script": "scripts/run_suite.py",
+      "args": [
+        "--variant",
+        "fixed",
+        "--export",
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/run_export.json"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "ok": true
+    },
+    {
+      "script": "scripts/run_flywheel.py",
+      "args": [
+        "--out-dir",
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/flywheel"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "ok": true
+    },
+    {
+      "script": "scripts/propose_fix.py",
+      "args": [
+        "--report",
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/flywheel/baseline.json",
+        "--out",
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/flywheel/fix_proposals.md",
+        "--candidates-out",
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/flywheel/regression_candidates.json"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "ok": true
+    },
+    {
+      "script": "scripts/calibrate_judge.py",
+      "args": [
+        "--out",
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/calibration.json"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "ok": true
+    },
+    {
+      "script": "scripts/prepare_regression_demo.py",
+      "args": [
+        "--out-dir",
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/regression-demo"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "ok": true
+    },
+    {
+      "script": "scripts/compare_runs.py",
+      "args": [
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/regression-demo/baseline.json",
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/regression-demo/faulted.json"
+      ],
+      "exit": 1,
+      "expected_exit": 1,
+      "ok": true
+    },
+    {
+      "script": "scripts/compare_runs.py",
+      "args": [
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/regression-demo/baseline.json",
+        "/mnt/d/dev/langfuse-demo2/results/pipeline/regression-demo/reverted.json"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "ok": true
+    }
+  ],
+  "ok": true
+}

@@ -1,0 +1,56 @@
+{
+  "judge_mode": "llm",
+  "runs": {
+    "baseline": {
+      "fault": null,
+      "summary": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0
+      },
+      "failed_ids": []
+    },
+    "faulted": {
+      "fault": "retrieval_miss",
+      "summary": {
+        "total": 16,
+        "passed": 10,
+        "failed": 6
+      },
+      "failed_ids": [
+        "S1",
+        "S2",
+        "S6",
+        "S11",
+        "S15",
+        "S16"
+      ]
+    },
+    "reverted": {
+      "fault": null,
+      "summary": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0
+      },
+      "failed_ids": []
+    }
+  },
+  "compare": {
+    "faulted": {
+      "exit": 1,
+      "regressed_ids": [
+        "S1",
+        "S2",
+        "S6",
+        "S11",
+        "S15",
+        "S16"
+      ]
+    },
+    "reverted": {
+      "exit": 0,
+      "regressed_ids": []
+    }
+  }
+}

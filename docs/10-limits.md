@@ -12,10 +12,9 @@
 - Regression gate is driven by the rubric judge, not the live judge (**NOT VERIFIED** for live-judge regression).
 
 ## NOT VERIFIED
-- Real 30–100 human-labeled judge calibration and 300 real utterances (article's production 口径).
-- GitHub Actions hosted execution (workflow skeleton exists locally only; no remote configured).
+- Real 30–100 human-labeled judge calibration and 300 real utterances (article's production 口径); 30 synthetic/model-authored labels exist and one residual disagreement (C12) remains.
 - Production two-week measurement windows / bad-case recurrence in production.
-- GitNexus wiki / cross-repo analysis; `codegraph_explore` MCP tool.
+- GitNexus wiki publication (index computed; wiki generation attempts documented in `docs/evidence.md` §8); `codegraph_explore` MCP tool.
 - UI, browser E2E, Allure, report, video, GIF layers.
 
 Gap status vs the reference repo: [gap-analysis.md](gap-analysis.md).

@@ -6,11 +6,11 @@ A reusable, honest data-flywheel POC that a reader can run offline, inspect live
 ## Target capabilities and acceptance
 | Target | Acceptance | Status |
 |---|---|---|
-| Real judge calibration | 30–100 human-labeled utterances; exact/within-1 agreement reported with 口径; prompt version bumped if anchors change | Tooling ready (`docs/calibration.md`, `data/human_labeling_template.json`); real labels **NOT VERIFIED** |
-| Live-LLM regression gate | `prepare_regression_demo.py --judge-mode llm` / opt-in gate path; offline gate stays rubric | Not implemented (**optional**) |
-| Hosted CI verified | remote configured; `ci.yml` green run ID recorded | No remote (**NOT VERIFIED**) |
+| Real judge calibration | 30–100 human-labeled utterances; exact/within-1 agreement reported with 口径; prompt version bumped if anchors change | 30 synthetic labels: rubric 1.0, live 0.9667; **real human labels NOT VERIFIED** |
+| Live-LLM regression gate | `prepare_regression_demo.py --judge-mode llm` / opt-in gate path; offline gate stays rubric | **Done (v0.2.0)**: baseline 16/16, faulted 10/16, reverted 16/16; compare exits 1/0 |
+| Hosted CI verified | remote configured; `ci.yml` green run ID recorded | **Done**: `jeff-gitcode/langfuse-demo2`, run `53125467597` on `185c885` |
 | Published reuse assets | prompts/commands/skill linked; pack copies and external references explicit | Done in P1/P2 |
-| Optional gitnexus wiki | `docs/wiki/` generated and links validated if docs publication is wanted | Not run (**optional**) |
+| Optional gitnexus wiki | `docs/wiki/` generated and links validated if docs publication is wanted | Index done (783 nodes / 1,178 edges / 28 flows); wiki generation attempts blocked by reasoning-model streaming (see evidence §8) |
 | Optional UI/E2E/video | real dashboard/E2E/report/video only if demo audience requires | Not in scope (recorded) |
 
 ## Non-goals
