@@ -6,7 +6,7 @@
 |---|---|---|
 | `uv run pytest -q` | 0 | 112 passed |
 | `uv run python scripts/probe_target.py` | 0 | target probe: 4/4 checks passed |
-| `uv run python scripts/check_markdown.py` | 0 | 64 files checked, 3 `docs/pack/` copies skipped, 0 problems |
+| `uv run python scripts/check_markdown.py` | 0 | 65 files checked, 3 `docs/pack/` copies skipped, 0 problems |
 | `uv run python scripts/run_suite.py --variant fixed` | 0 | 16/16 scenarios passed |
 | `uv run python scripts/run_flywheel.py --out-dir results/flywheel` | 0 | baseline 2/16 → fixed 16/16; 14 bad cases across 4 root causes |
 | `uv run python scripts/propose_fix.py --report .../baseline.json` | 0 | fix_proposals.md (14 cases) + 0 new regression candidates |

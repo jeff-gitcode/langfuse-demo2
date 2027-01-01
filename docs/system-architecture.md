@@ -1,7 +1,7 @@
 # System Architecture — `poc-data-flywheel` (Langfuse Data Flywheel POC)
 
 - **Method:** `jeff-explore-code-skill` `/gap`-style investigation using the installed `codegraph` CLI fallback (the skill/MCP is not installed here): `codegraph init --local-only -y .`, `codegraph sync .`, `codegraph explore "run_target judge_output attribute_failure run_flywheel" -p .`, `codegraph explore "run_suite make_case_for evaluate_case" -p .`, `codegraph explore "propose_fix compare_judges calibrate_judge auto_add_regression" -p .`, plus file:line reads and git history.
-- **Observed index:** codegraph 1.6.4 / `node:sqlite`: 45 files, 436 nodes, 912 edges; GitNexus 1.6.12: 783 nodes, 1,178 edges, 20 clusters, 28 flows (indexed commit `185c885`). **NOT VERIFIED:** `codegraph_explore` MCP tool (not exposed), GitNexus cross-repo/PR/blame, GitNexus wiki publication.
+- **Observed index:** codegraph 1.6.4 / `node:sqlite`: 45 files, 436 nodes, 912 edges; GitNexus 1.6.12: 783 nodes, 1,178 edges, 20 clusters, 28 flows (indexed commit `185c885`). **NOT VERIFIED:** `codegraph_explore` MCP tool exposure (see `docs/not-verified-fix-plan.md` NV-5), GitNexus wiki publication (NV-4); PRs verified empty (`gh pr list` → `[]`), `git blame` verified, GitNexus per-repo impact/context/query verified.
 - **Evidence basis:** observed local runs recorded in `docs/evidence.md` (2027-01-01); inference is labelled as such.
 
 ## Part I — System Architecture
@@ -111,12 +111,12 @@ flowchart LR
 | Markdown check | `scripts/check_markdown.py:55` | link/fence validation in gate (skips `docs/pack/` upstream copies) |
 | Pipeline | `scripts/pipeline.py:23` | single entry: suite → flywheel → fixes → calibration → regression (`--judge-mode llm` opt-in) |
 | Live Langfuse | `scripts/verify_langfuse.py:47`, `scripts/sync_langfuse.py:154` | trace/score + prompt/dataset/experiment verification |
-| CI | `.github/workflows/ci.yml` | offline pytest + probe + gate; hosted execution **NOT VERIFIED** |
+| CI | `.github/workflows/ci.yml` | offline pytest + probe + gate; hosted runs `53125467597`, `53126872624`, `53129458947` verified |
 | Tests | `tests/` (10 files), `evals/test_smoke.py`, `evals/test_e2e.py` | offline unit/contract tests |
 
 ### Git / evidence context
 
-- Commits: `7074328` initial build, `4fe2f94` 15 scenarios + live judge v3, `1525b25` Langfuse dataset/experiment + auto regression, `da04f58` gap analysis; working tree at HEAD includes this P0 gap closure. No remote configured; hosted CI **NOT VERIFIED**.
+- Commits: `7074328` initial build, `4fe2f94` 15 scenarios + live judge v3, `1525b25` Langfuse dataset/experiment + auto regression, `da04f58` gap analysis, P0–P2 git commits, `252e41a` live regression/30-sample calibration, `c233280` partial wiki + checker, `v0.1.0`/`v0.2.0` tags. Remote: `github.com/jeff-gitcode/langfuse-demo2`; hosted CI verified.
 - Observed local state: 112 tests passed; 16 scenarios (baseline 2/16, fixed 16/16); regression faulted 10/16 (6 regressed); live Langfuse 16/16 traces + experiment 16/16; calibration rubric 1.0 / live v3 0.9667 (30 synthetic samples, residual C12); rubric-vs-LLM 32/32 exact; live-LLM regression verified (baseline 16/16, faulted 10/16, reverted 16/16). Hosted CI run `53125467597` on `185c885` success.
 
 ### Gaps, risks, limits (see `docs/gap-analysis.md`)

@@ -13,7 +13,7 @@ local Langfuse instance for trace and score storage.
 - **Evidence:** [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md)
 - **Runbook:** [`docs/demo-runbook.md`](docs/demo-runbook.md)
 - **Judge calibration:** [`docs/calibration.md`](docs/calibration.md)
-- **Gap analysis vs `ai-playwright-demo`:** [`docs/gap-analysis.md`](docs/gap-analysis.md) · **Framework notes:** [`docs/framework-notes.md`](docs/framework-notes.md) · **Lessons learned:** [`docs/lessons-learned.md`](docs/lessons-learned.md)
+- **Gap analysis vs `ai-playwright-demo`:** [`docs/gap-analysis.md`](docs/gap-analysis.md) · **NOT VERIFIED fix plan:** [`docs/not-verified-fix-plan.md`](docs/not-verified-fix-plan.md) · **Framework notes:** [`docs/framework-notes.md`](docs/framework-notes.md) · **Lessons learned:** [`docs/lessons-learned.md`](docs/lessons-learned.md)
 - **Training docs:** [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 Quick Start](docs/05-quick-start.md) · [06 How It Works](docs/06-how-it-works.md) · [07 Scenarios](docs/07-scenarios.md) · [08 Configuration](docs/08-configuration.md) · [09 Evidence](docs/09-evidence.md) · [10 Limits](docs/10-limits.md) · [11 Quality Checklist](docs/11-quality-checklist.md)
 - **Reusable prompts (adopted from pack, 7 files):** [`prompts/`](prompts/) — `build-poc-from-scratch.md`, `generate-docs.md`, `generate-system-architecture.md`, `generate-user-journey-e2e-plan.md`, `implement-user-journey-e2e-playwright.md`, `record-user-journey-video-evidence.md`, `reuse-poc-template.md`
 - **System architecture:** [`docs/system-architecture.md`](docs/system-architecture.md) · **Plan:** [`docs/poc-plan.md`](docs/poc-plan.md) · **Specs:** [`docs/current-state-spec.md`](docs/current-state-spec.md) · [`docs/target-state-spec.md`](docs/target-state-spec.md)
@@ -141,7 +141,7 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 | Live Langfuse verify (`scripts/verify_langfuse.py`) | 16/16 traces confirmed (4 spans + 3 scores each) |
 | Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v1, dataset `hr-admin-flywheel` 16 items, experiment 16/16 passed |
 | Pipeline (`scripts/pipeline.py`) | `== pipeline passed ==`; suite/flywheel/fixes/calibration/regression all ok |
-| Markdown check (`scripts/check_markdown.py`) | 64 files checked, 3 `docs/pack/` copies skipped, 0 problems |
+| Markdown check (`scripts/check_markdown.py`) | 65 files checked, 3 `docs/pack/` copies skipped, 0 problems |
 | Hosted CI (GitHub Actions) | runs `53129458947` on `c233280`, `53126872624` on `252e41a`, `53125467597` on `185c885`: success (`offline` job: sync, 112-test gate, probe, markdown) |
 | Live-LLM regression compare (`--judge-mode llm`) | baseline 16/16, faulted 10/16 (6 regressed, compare exit 1), reverted 16/16 (exit 0) |
 | Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + label reviews (C7/C26/C29): exact 0.9667 (29/30), 0 errors; residual C12 documented |

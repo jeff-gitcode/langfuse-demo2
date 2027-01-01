@@ -13,7 +13,7 @@ Observed (exit 0):
 ```text
 112 passed in 4.52s
 target probe: 4/4 checks passed
-markdown check: 64 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
+markdown check: 65 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
 { "variant": "fixed", "summary": { "total": 16, "passed": 16, "failed": 0 } }
 == data flywheel: baseline -> fixed ==
 baseline: 2/16 passed, 14 failed, pass_rate 0.125, avg intent_accuracy 2.31,

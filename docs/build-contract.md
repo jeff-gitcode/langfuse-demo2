@@ -55,4 +55,4 @@ Committed: source, tests, fixtures, docs, CI skeleton. Generated under `results/
 | Real Langfuse traces + scores | Included as optional live layer, verified locally. |
 | Live LLM judge | Implemented (`JUDGE_MODE=llm`), single-call verification recorded in evidence. |
 | UI / browser E2E / report / video / GIF | Not applicable — backend-only POC; recorded as omitted. |
-| Hosted CI execution | Skeleton only — **NOT VERIFIED**. |
+| Hosted CI execution | Verified: `jeff-gitcode/langfuse-demo2` runs `53125467597`, `53126872624`, `53129458947` success. |

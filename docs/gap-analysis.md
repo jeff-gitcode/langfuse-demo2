@@ -4,7 +4,7 @@
 - **Method:** `jeff-explore-code-skill` workflow applied with the installed `codegraph` CLI fallback (the skill itself is not installed in this environment; its `/gap` + `/plan` method is defined in `docs/pack/poc-build-prompt.md` and `docs/pack/template-adoption-guide.md`).
   - `codegraph init --local-only -y .` + `codegraph sync .` in `langfuse-demo2`; `codegraph explore "run_target judge_output attribute_failure run_flywheel" -p .` → call path `run_flywheel (evals/flywheel.py:18) → make_case_for (evals/adapter.py:36) → run_target (src/flywheel/app.py:44)`; second query found 19 symbols across 4 files (note: shell script `run_evals` is not a code symbol).
   - `codegraph status .` in `ai-playwright-demo` → 52 files / 463 nodes / 987 edges; `codegraph explore "runSuite makeCaseFor runHumanGateJourney" -p .` → `runSuite (evals/runner.mjs:12) → makeCaseFor (evals/adapter.mjs:6) → runHumanGateJourney (src/cli-runner.mjs:189)`.
-  - Static file reads + `git ls-files` counts + git history. **NOT VERIFIED:** `codegraph_explore` MCP tool (not exposed), GitNexus cross-repo query, GitHub PR/blame, hosted CI of this repo.
+  - Static file reads + `git ls-files` counts + git history. Follow-up observations: `gh pr list` → `[]` (verified empty), `git blame` verified, GitNexus per-repo impact/context/query verified, hosted CI verified; still open: `codegraph_explore` MCP exposure and GitNexus wiki (see `docs/not-verified-fix-plan.md`).
 - **Reference:** `/mnt/d/dev/ai-playwright-demo` HEAD `d6b653e`, 2026-12-31, remote `github.com/jeff-gitcode/ai-playwright-demo`.
 - **Current:** `/mnt/d/dev/langfuse-demo2` HEAD `1525b25`, 2027-01-01, no remote, 3 local commits.
 

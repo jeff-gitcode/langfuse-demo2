@@ -8,7 +8,7 @@ Observed runtime/tool probes on 2027-01-01 (WSL2, `/mnt/d/dev/langfuse-demo2`):
 | uv | `uv --version` | uv 0.11.7 | OK |
 | pytest | `uv run pytest -q` | 112 passed | OK |
 | Offline gate | `LANGFUSE_TRACING_ENABLED=0 RESULTS_DIR=results/final bash scripts/run_evals.sh` | `== all demo gates passed ==` | OK |
-| Markdown | `uv run python scripts/check_markdown.py` | 64 files checked, 3 pack copies skipped, 0 problems | OK |
+| Markdown | `uv run python scripts/check_markdown.py` | 65 files checked, 3 pack copies skipped, 0 problems | OK |
 | Pipeline | `uv run python scripts/pipeline.py --out-dir results/pipeline` | `== pipeline passed ==` (7 sub-steps, ~10s) | OK |
 | Target probe | `uv run python scripts/probe_target.py` | 4/4 checks passed | OK |
 | codegraph | `codegraph status .` | 45 files / 436 nodes / 912 edges (before P1/P2 docs) | OK |

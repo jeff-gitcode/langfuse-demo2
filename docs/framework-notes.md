@@ -35,4 +35,4 @@ How this POC maps to — and deviates from — the POC template pack and starter
 ## Repo-exploration tooling
 
 - `codegraph init --local-only -y .` / `codegraph sync .` (index stats in `docs/system-architecture.md`); keep `.codegraph/`/`.gitnexus/` ignored.
-- `gitnexus` 1.6.12 is installed but a cross-repo/wiki run was **NOT VERIFIED** in this POC.
+- `gitnexus` 1.6.12 is installed and per-repo `analyze`/`impact`/`context`/`query` are verified; wiki is partial (18 pages published, full run tracked in `docs/not-verified-fix-plan.md` NV-4).

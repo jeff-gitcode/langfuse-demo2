@@ -9,7 +9,7 @@
 ## Live-layer limits
 - Langfuse tracing/scores/dataset/experiment and the live judge are opt-in and fail-open; the offline gate uses the rubric judge only.
 - The live judge is stricter on edge wording and reasoning-model outputs can occasionally exhaust token budget (mitigated by retries).
-- Regression gate is driven by the rubric judge, not the live judge (**NOT VERIFIED** for live-judge regression).
+- Live-judge regression is verified via the opt-in `--judge-mode llm` path (baseline 16/16, faulted 10/16 → exit 1, reverted 16/16 → exit 0); the offline gate stays rubric/exact.
 
 ## NOT VERIFIED
 - Real 30–100 human-labeled judge calibration and 300 real utterances (article's production 口径); 30 synthetic/model-authored labels exist and one residual disagreement (C12) remains.
