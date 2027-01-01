@@ -1,12 +1,12 @@
 # Data Flywheel POC — Trace + LLM-as-Judge + Attribution + Regression on Langfuse
 
 A deterministic, offline-first POC implementing the data flywheel described in the source article
-[《数据飞轮：用 Trace 与 LLM-as-Judge，让 Agent 自己越转越准》](https://mp.weixin.qq.com/s/zsxOB8IerWKcSRH23w5XQg),
+《数据飞轮：用 Trace 与 LLM-as-Judge，让 Agent 自己越转越准》 (source link intentionally omitted),
 using a synthetic HR admin assistant ("行政小助手": 开证明 / 查班车) as the target and a real
 local Langfuse instance for trace and score storage.
 
 - **Repository:** [github.com/jeff-gitcode/langfuse-demo2](https://github.com/jeff-gitcode/langfuse-demo2) — hosted CI verified (runs `53133867976` on `c651fa0`, `53129458947` on `c233280`, `53126872624` on `252e41a`, `53125467597` on `185c885`).
-- **Changelog:** [`CHANGELOG.md`](CHANGELOG.md) · **Generated wiki (partial):** [`docs/wiki/README.md`](docs/wiki/README.md)
+- **Changelog:** [`CHANGELOG.md`](CHANGELOG.md) · **Generated wiki:** [`docs/wiki/README.md`](docs/wiki/README.md)
 - **Source requirements:** [`docs/input-requirements.md`](docs/input-requirements.md)
 - **Build contract:** [`docs/build-contract.md`](docs/build-contract.md)
 - **Traceability:** [`docs/traceability.md`](docs/traceability.md)

@@ -1,6 +1,6 @@
 # Input Requirements (Step 0)
 
-- **Source specification:** https://mp.weixin.qq.com/s/zsxOB8IerWKcSRH23w5XQg — 《数据飞轮：用 Trace 与 LLM-as-Judge，让 Agent 自己越转越准》(fetched 2027-01-01).
+- **Source specification:** 《数据飞轮：用 Trace 与 LLM-as-Judge，让 Agent 自己越转越准》 (source link intentionally omitted from this repository; fetched 2027-01-01).
 - **Target repository:** `/mnt/d/dev/langfuse-demo2` (package `flywheel`, project `poc-data-flywheel`).
 - **Stack constraints:** Python 3.14 / uv; Langfuse Python SDK 5.3.0 against local Langfuse 4.101.0 at `http://localhost:3000`; deterministic offline default; optional live LLM judge via OpenCode Go (`hy4-flash`).
 - **Evidence scope:** Level A (offline one-command gate) + real Langfuse traces/scores as observed evidence; no UI, browser E2E, report, or video layers (recorded as not applicable).

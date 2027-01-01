@@ -2,7 +2,7 @@
 
 `README.md` is the top-level documentation entrypoint for the **Data Flywheel POC — Trace + LLM-as-Judge + Attribution + Regression on Langfuse**. It is a static Markdown module: it defines no classes, functions, imports, or runtime entrypoints. Its role is to orient developers, document the POC’s architecture and commands, link the supporting documentation set, and record observed verification evidence.
 
-The POC itself is a deterministic, offline-first implementation of the data flywheel described in [《数据飞轮：用 Trace 与 LLM-as-Judge，让 Agent 自己越转越准》](https://mp.weixin.qq.com/s/zsxOB8IerWKcSRH23w5XQg). It uses a synthetic HR admin assistant (“行政小助手”: 开证明 / 查班车) and a real local Langfuse instance for trace and score storage.
+The POC itself is a deterministic, offline-first implementation of the data flywheel described in 《数据飞轮：用 Trace 与 LLM-as-Judge，让 Agent 自己越转越准》 (source link omitted). It uses a synthetic HR admin assistant (“行政小助手”: 开证明 / 查班车) and a real local Langfuse instance for trace and score storage.
 
 Repository: [github.com/jeff-gitcode/langfuse-demo2](https://github.com/jeff-gitcode/langfuse-demo2).
 
