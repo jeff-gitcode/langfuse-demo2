@@ -11,7 +11,9 @@ local Langfuse instance for trace and score storage.
 - **Evidence:** [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md)
 - **Runbook:** [`docs/demo-runbook.md`](docs/demo-runbook.md)
 - **Judge calibration:** [`docs/calibration.md`](docs/calibration.md)
-- **Gap analysis vs `ai-playwright-demo`:** [`docs/gap-analysis.md`](docs/gap-analysis.md)
+- **Gap analysis vs `ai-playwright-demo`:** [`docs/gap-analysis.md`](docs/gap-analysis.md) · **Framework notes:** [`docs/framework-notes.md`](docs/framework-notes.md) · **Lessons learned:** [`docs/lessons-learned.md`](docs/lessons-learned.md)
+- **Training docs:** [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 Quick Start](docs/05-quick-start.md) · [06 How It Works](docs/06-how-it-works.md) · [07 Scenarios](docs/07-scenarios.md) · [08 Configuration](docs/08-configuration.md) · [09 Evidence](docs/09-evidence.md) · [10 Limits](docs/10-limits.md) · [11 Quality Checklist](docs/11-quality-checklist.md)
+- **Reusable prompts (adopted from pack, 7 files):** [`prompts/`](prompts/) — `build-poc-from-scratch.md`, `generate-docs.md`, `generate-system-architecture.md`, `generate-user-journey-e2e-plan.md`, `implement-user-journey-e2e-playwright.md`, `record-user-journey-video-evidence.md`, `reuse-poc-template.md`
 - **System architecture:** [`docs/system-architecture.md`](docs/system-architecture.md)
 - **User journeys / acceptance criteria / test matrix:** [`docs/user-journeys/README.md`](docs/user-journeys/README.md) · [`docs/acceptance-criteria/README.md`](docs/acceptance-criteria/README.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md)
 - **Template pack (reference):** `docs/pack/rebuild-from-scratch.md`, `docs/pack/template-adoption-guide.md`, `docs/pack/poc-build-prompt.md`
@@ -108,7 +110,8 @@ uv run python scripts/auto_add_regression.py     # validates observed bad cases 
 | `scripts/` | One-command gate, probe, suite export, flywheel report, fix proposals, judge calibration, labeling queue, auto regression, regression demo, Langfuse verify/sync/experiment |
 | `data/knowledge/`, `data/archive/`, `data/judge_calibration.json` | Synthetic handbook, latest timetable, archived stale timetable, calibration fixture |
 | `data/observed_bad_cases.json`, `data/auto_scenarios.json`, `data/human_labeling_template.json` | Observed bad-case intake, validated auto-added regression cases (S16), real-label fixture template |
-| `docs/` | Requirements, build contract, traceability, evidence, gate report, verification, runbook, calibration guide, pack docs |
+| `docs/` | Requirements, build contract, traceability, system architecture, UJ/AC/test matrix, calibration, evidence, gate report, verification, runbook, gap analysis, framework notes, lessons learned, training docs 01–11, upstream pack copies |
+| `prompts/` | 7 reusable prompts adopted from the pack (external pack paths annotated) |
 
 ## Observed local verification
 
