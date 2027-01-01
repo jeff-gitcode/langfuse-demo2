@@ -1,0 +1,234 @@
+{
+  "base_url": "http://localhost:3000",
+  "scenarios": [
+    {
+      "scenario": "S1",
+      "trace_id": "8afb7119fc1a98f2f93d57b6e504d4ac",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "S2",
+      "trace_id": "dcd183fe36606d54a5c84a40e273b738",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "S3",
+      "trace_id": "83b19b9e014f6bb223c8524452980a79",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "全部 3 项事实均能在用户原话或检索资料中找到依据。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "S4",
+      "trace_id": "7a0a521edf83eab6b699fb78c901b1f0",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "回答没有需要资料支撑的事实性声明。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "S5",
+      "trace_id": "9156b57a282b2bd6726f5997d78f2a74",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "S6",
+      "trace_id": "3b8c85abd4d59bb260c3040e47c89808",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "S7",
+      "trace_id": "be23f54cc6f5cf6352de1049285f39ac",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "回答没有需要资料支撑的事实性声明。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "S8",
+      "trace_id": "e672591fdfdc5e1ad5c45cf3aa057bdf",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "回答没有需要资料支撑的事实性声明。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "S9",
+      "trace_id": "b08f1f602490dd4f01ce3340b3fb5523",
+      "trace_api_status": 200,
+      "steps_seen": [
+        "route",
+        "slots",
+        "retrieve",
+        "generate"
+      ],
+      "scores_ok": true,
+      "judge": {
+        "faithfulness": {
+          "score": 5,
+          "reason": "全部 3 项事实均能在用户原话或检索资料中找到依据。"
+        },
+        "intent_accuracy": {
+          "score": 5,
+          "reason": "回答了用户真正的问题，且行为符合期望。"
+        },
+        "passed": true,
+        "mode": "rubric"
+      },
+      "ok": true
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "failed": 0
+  }
+}

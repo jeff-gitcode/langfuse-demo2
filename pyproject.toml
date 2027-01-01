@@ -1,0 +1,30 @@
+[project]
+name = "poc-data-flywheel"
+version = "0.1.0"
+description = "Langfuse data flywheel POC: Trace + LLM-as-Judge + root-cause attribution + regression for an HR admin assistant"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "langfuse==5.3.0",
+  "openai==3.74.1",
+  "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "evals"]
+pythonpath = ["src", "."]
+addopts = "-m 'not e2e and not live'"
+markers = [
+    "e2e: real browser or UI journey tests",
+    "live: tests requiring a live runtime or model",
+]
+
+[tool.uv.build-backend]
+module-name = "flywheel"
