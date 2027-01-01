@@ -1,0 +1,83 @@
+# Gap Analysis — `langfuse-demo2` vs `D:\dev\ai-playwright-demo`
+
+- **Date:** 2027-01-01
+- **Method:** `jeff-explore-code-skill` workflow applied with the installed `codegraph` CLI fallback (the skill itself is not installed in this environment; its `/gap` + `/plan` method is defined in `docs/pack/poc-build-prompt.md` and `docs/pack/template-adoption-guide.md`).
+  - `codegraph init --local-only -y .` + `codegraph sync .` in `langfuse-demo2`; `codegraph explore "run_target judge_output attribute_failure run_flywheel" -p .` → call path `run_flywheel (evals/flywheel.py:18) → make_case_for (evals/adapter.py:36) → run_target (src/flywheel/app.py:44)`; second query found 19 symbols across 4 files (note: shell script `run_evals` is not a code symbol).
+  - `codegraph status .` in `ai-playwright-demo` → 52 files / 463 nodes / 987 edges; `codegraph explore "runSuite makeCaseFor runHumanGateJourney" -p .` → `runSuite (evals/runner.mjs:12) → makeCaseFor (evals/adapter.mjs:6) → runHumanGateJourney (src/cli-runner.mjs:189)`.
+  - Static file reads + `git ls-files` counts + git history. **NOT VERIFIED:** `codegraph_explore` MCP tool (not exposed), GitNexus cross-repo query, GitHub PR/blame, hosted CI of this repo.
+- **Reference:** `/mnt/d/dev/ai-playwright-demo` HEAD `d6b653e`, 2026-12-31, remote `github.com/jeff-gitcode/ai-playwright-demo`.
+- **Current:** `/mnt/d/dev/langfuse-demo2` HEAD `1525b25`, 2027-01-01, no remote, 3 local commits.
+
+## Current state (observed)
+
+| Metric | `langfuse-demo2` | `ai-playwright-demo` |
+|---|---|---|
+| Tracked files | 82 (+ codegraph index, ignored) | 164 |
+| Commits | 3 | 24 |
+| Stack | Python 3.14 / uv / pytest / Langfuse 5.3 SDK / OpenCode | Node ESM / Playwright / TypeScript / node:test / Ollama / Promptfoo |
+| `src` files | 14 (`flywheel`: router, slots, app, judge, attribution, observability, …) | 10 (`cli-runner`, `mcp-runner`, `live-agent`, `report`, …) |
+| `scripts` | 13 | 17 |
+| Tests | 9 files (107 tests) | 11 files (+ `tests/e2e`) |
+| Docs (`docs/`) | 10 md + `pack/` (3 copied pack docs) | 66 files incl. training docs 01–11, UJ/AC/test-matrix, wiki, system-architecture, gap-analysis |
+| `prompts/` | absent | 7 prompt files |
+| Skills / commands / plugin | absent (AGENTS.md + CLAUDE.md only, 9 lines) | `.claude/skills` (7), `.claude/commands`, `.opencode/commands`, `skills/` (2) |
+| Target UI / dashboard | none (CLI only) | `target_app/server.mjs` + `dashboard.mjs` + `/api/*` |
+| Browser E2E / Allure / video | none | Playwright specs + E2E config + Allure + >300s video + GIF |
+| Live model / MCP / Promptfoo | live LLM judge + Langfuse traces/dataset/experiment | Ollama live agent + Promptfoo + Playwright MCP |
+| Evidence scope | Level A gate + live Langfuse layer (`docs/input-requirements.md:6`, `docs/build-contract.md:50-57`) | Level A + Level B UI/E2E/Allure + video + live/Promptfoo/MCP (`docs/build-contract.md:4,18-21`) |
+| Remote / hosted CI | no remote, hosted **NOT VERIFIED** | origin + hosted CI verified |
+
+Reference gap analysis: `ai-playwright-demo/docs/gap-analysis.md` (10 rounds, G-1…G-19).
+
+## Gap table
+
+| ID | Gap | Evidence | Classification | Closure if parity is wanted |
+|---|---|---|---|---|
+| G-1 | Missing Level B UI/E2E/Allure, walkthrough video/GIF, live-model/Promptfoo/MCP layers | Our `docs/build-contract.md:50-57`, `docs/input-requirements.md:6`, `README.md:132`; ref `docs/build-contract.md:4,18-21` | **Accepted scope omission (not a defect)** — backend-only POC per adoption-guide layer matrix | Add only if the demo must show browser/video evidence; for a Langfuse data-flywheel story the live Langfuse traces/dataset/experiment are the equivalent evidence and already exist |
+| G-2 | No `docs/system-architecture.md`; repo was not explored with `jeff-explore-code-skill` before this pass | `docs/` has no architecture doc; ref has `docs/system-architecture.md` generated via codegraph | **Actionable (Medium)** — pack checklist item | Run codegraph (indexed in this pass) and write `docs/system-architecture.md` with mermaid + file:line evidence |
+| G-3 | Training docs 01–11 missing | ref `docs/01-overview.md` … `11-quality-checklist.md`; ours has README + 10 topical docs | **Actionable (Low/Medium)** — documentation layer optional per adoption guide | Generate 01–11 from `prompts/generate-docs.md` workflow |
+| G-4 | No user-journeys / acceptance-criteria / test-matrix docs | ref `docs/user-journeys/`, `docs/acceptance-criteria/`, `docs/test-matrix/`; ours only FR traceability (`docs/traceability.md`) | **Actionable (Low)** | Add UJ + AC + scenario matrix for the HR assistant journey |
+| G-5 | Reusable prompt library not adopted | ref `prompts/` (7 files incl. E2E/video/docs/template-reuse); ours only `docs/pack/` copies | **Optional reuse gap (Low)** | Copy the 7 pack prompts under `prompts/` and link from README |
+| G-6 | No skills/commands/plugin bundle | ref `.claude/skills/*`, `.claude/commands/build-poc-from-scratch.md`, `.opencode/commands`, `skills/` | **Optional reuse gap (Low)** | Adopt pack plugin/skills if this repo becomes a reusable template |
+| G-7 | No target UI / dashboard | ref `target_app/server.mjs`, `dashboard.mjs`; ours CLI + JSON only | **Scope-driven omission** | Add a thin Streamlit/FastAPI view over `results/` + Langfuse if demo needs UI |
+| G-8 | No Playwright E2E / Allure / video artifacts | ref `tests/login.spec.ts`, `tests/e2e/`, `playwright*.config.ts`, `assets/user-journey.gif` | **Scope-driven omission** | Not natural for a backend/CLI target; skip or replace with Langfuse UI screenshots |
+| G-9 | No Promptfoo / MCP / local-agent equivalents | ref `evals/promptfoo/`, `scripts/probe_mcp.mjs`, `run_local_agent.mjs`, `probe_live_model.mjs` | **Different-domain equivalent (not a defect)** — ours has `scripts/calibrate_judge.py --mode llm`, `compare_judges.py`, `sync_langfuse.py` (dataset + experiment) | Optional: add Promptfoo-style multi-model judge comparison if needed |
+| G-10 | No wiki / GitNexus graph docs | ref `docs/wiki/` (~many pages), `.gitnexus/` indexes; ours none | **Optional documentation gap** | Run gitnexus and generate `docs/wiki/` if publishable docs are wanted |
+| G-11 | No Markdown link validator | ref `scripts/check_markdown.mjs`; our gate does not check docs links | **Actionable (Low)** | Add `scripts/check_markdown.py` (or adopt the JS checker) to the gate |
+| G-12 | No remote / published hosted CI | `git remote -v` empty; ours 3 local commits; ref has origin + hosted run IDs | **Environment/authorization gap (Informational)** — reported honestly as NOT VERIFIED | Add remote, push, confirm `ci.yml` on GitHub Actions |
+| G-13 | Thin AGENTS.md / CLAUDE.md | ours 9 lines; ref 5.8 KB / 4.6 KB with commands, conventions, tooling rules | **Actionable (Low)** | Expand with repo conventions, gate commands, Langfuse/OpenCode setup, layer decisions |
+| G-14 | Reflective/process docs missing | ref has `current-state-spec`, `target-state-spec`, `lessons-learned`, `experience`, `framework-notes`, `poc-plan`, `implementation-prompt`, `runtime-probe`, `live-model-probe`; ours has evidence/gate/verification/runbook/calibration | **Documentation depth gap (Low)** | Add only where a real reader needs them (framework-notes/lessons-learned most useful) |
+| G-15 | Layout deviations from starter | Ours: package `src/flywheel` (renamed from `poc_demo`), `docs/pack/` copies, `langfuse`/`openai`/`python-dotenv` deps, `results/sample` snapshots only | **Documented deviation (not a defect)** — `docs/build-contract.md` mapping table; reference documents its Node-stack deviation the same way | None |
+| G-16 | No single-command `pipeline` entry equivalent | ref `npm run pipeline` (`src/cli.mjs`) solidifies cases → tests; ours has `scripts/run_evals.sh` gate + `run_flywheel.py` | **Minor parity gap (Low)** | Add `scripts/pipeline.py` orchestrating scenarios → flywheel → propose_fix if desired |
+
+## Why there are "so many gaps" vs `ai-playwright-demo`
+
+1. **Different requested evidence scope.** `ai-playwright-demo` was built and then expanded to **Level B** (real dashboard UI, Playwright E2E, Allure, >300s video + GIF, live Ollama/Promptfoo/MCP). Our brief was "a langfuse based demo" for the data-flywheel article: the adoption guide says keep only layers the target supports and record the rest — done in `docs/build-contract.md:50-57` and `docs/input-requirements.md:6`. UI/E2E/video omissions are scope decisions, not unfinished work.
+2. **Different maturity stage.** The reference has **24 commits and 10 gap-closure rounds** (its `docs/gap-analysis.md` runs G-1…G-19, hosted CI and remote included). Ours has **3 commits** from a single build session; this is its first gap-analysis pass. Most of the file-count difference (`164` vs `82`) is documentation/wiki/prompts/skills/assets, not core code.
+3. **Different domain artifacts.** The Playwright demo *is* a UI automation showcase, so its target app, E2E specs, Allure and video are core product. The data-flywheel demo's equivalent depth is **Langfuse traces, judge calibration, root-cause attribution, dataset + experiment, auto-regression** — layers the reference repo does not have. Our `src/` is actually larger (14 vs 10 modules).
+4. **Pack phases 5–8 were not run here.** Training docs, UJ/AC/test-matrix, prompt-library adoption, wiki, architecture doc via `jeff-explore-code-skill`, publication and reusable assets were not executed in this session (some are optional per the adoption guide, some like `docs/system-architecture.md` are real checklist gaps G-2…G-6).
+5. **Code, gate and contract parity is much closer than raw file counts suggest:** both repos follow the same starter contract (`evals/adapter` seam, scenarios/checks/runner, one-command gate, regression compare, evidence docs, `results/sample` snapshots, `.github/workflows/ci.yml`), and our gate is currently green (107 tests, 16 scenarios, baseline 2/16 → fixed 16/16, live Langfuse 16/16).
+
+## Recommended closure plan (`/plan`)
+
+**P0 — cheap, no scope change**
+1. G-2: write `docs/system-architecture.md` from the codegraph index (call paths + mermaid + file:line).
+2. G-13: expand `AGENTS.md` / `CLAUDE.md` with repo conventions and tool commands.
+3. G-11: add `scripts/check_markdown.py` to the gate; validate all docs links (including `docs/pack/` copies).
+4. G-4/G-3 (minimal): add `docs/user-journeys.md`, `docs/acceptance-criteria.md`, `docs/test-matrix.md`, and a `docs/01-…11-…` training-doc set or a `docs/training/` index.
+
+**P1 — reuse/publish depth**
+5. G-5/G-6: adopt the 7 pack prompts under `prompts/` and link from README; optional plugin/skills bundle.
+6. G-10: run gitnexus and publish `docs/wiki/` if external readers need it.
+7. G-14: add `docs/framework-notes.md` + `docs/lessons-learned.md`.
+
+**P2 — only if the demo needs UI/publication**
+8. G-12: add remote + verify hosted CI run.
+9. G-7/G-8: add a lightweight streamlit/static results dashboard and, if really required, Playwright E2E/report/video around it.
+10. G-16: add `scripts/pipeline.py` orchestration entry.
+
+## NOT VERIFIED in this analysis
+
+- `codegraph_explore` MCP tool (not exposed in this harness); only `codegraph` CLI was used.
+- GitNexus cross-repo queries / PR / blame evidence (not run).
+- Reference `ai-playwright-demo` hosted CI and Ollama/video layers were read from its docs, not re-executed.

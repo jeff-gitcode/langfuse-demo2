@@ -11,6 +11,7 @@ local Langfuse instance for trace and score storage.
 - **Evidence:** [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md)
 - **Runbook:** [`docs/demo-runbook.md`](docs/demo-runbook.md)
 - **Judge calibration:** [`docs/calibration.md`](docs/calibration.md)
+- **Gap analysis vs `ai-playwright-demo`:** [`docs/gap-analysis.md`](docs/gap-analysis.md)
 - **Template pack (reference):** `docs/pack/rebuild-from-scratch.md`, `docs/pack/template-adoption-guide.md`, `docs/pack/poc-build-prompt.md`
 
 ## What this POC demonstrates
