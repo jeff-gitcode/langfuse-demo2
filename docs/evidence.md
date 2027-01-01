@@ -13,7 +13,7 @@ Observed (exit 0):
 ```text
 112 passed in 4.52s
 target probe: 4/4 checks passed
-markdown check: 45 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
+markdown check: 64 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
 { "variant": "fixed", "summary": { "total": 16, "passed": 16, "failed": 0 } }
 == data flywheel: baseline -> fixed ==
 baseline: 2/16 passed, 14 failed, pass_rate 0.125, avg intent_accuracy 2.31,
@@ -137,7 +137,7 @@ Compare: `baseline vs faulted` → exit 1, 6 scenario(s) regressed (S1, S2, S6, 
   1. `--provider opencode` → failed: `opencode CLI exited with code 1: Unrecognized flag: --dir`.
   2. `--provider custom` direct → failed: `MissingSessionID` (needs `x-opencode-session`).
   3. Local proxy injecting session + Authorization, stream→SSE conversion → failed mid-run: `empty content from upstream` (reasoning model).
-  4. Proxy with `max_tokens` floor 6000 + 3 retries → final status recorded below / in `docs/gap-analysis.md` G-10.
+  4. Proxy with `max_tokens` floor 6000 + 3 retries → generation proceeded but walked every docs file under "Other" modules; stopped after 18 pages (~25 min). Published to `docs/wiki/` with `docs/wiki/README.md`; **Observability and Langfuse Integration** page + generator index not produced. Full wiki run **NOT VERIFIED**.
 
 ## 9. Template pack sync
 

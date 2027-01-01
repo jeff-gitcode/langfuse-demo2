@@ -9,7 +9,7 @@
 - Calibration fixture expanded from 10 to 30 synthetic labeled samples; label reviews fixed C28 (faithfulness 1), C26 (copies conflict), C29 (unknown-intent guard). Rubric agreement 1.0 on 30 samples; live judge 0.9667 (29/30, residual C12).
 - `scripts/pipeline.py` single-entry pipeline (`== pipeline passed ==`); adopted `.claude/commands/` + `.opencode/commands/` and `skills/data-flywheel/SKILL.md`.
 - Residual specs/probes: `docs/poc-plan.md`, `docs/current-state-spec.md`, `docs/target-state-spec.md`, `docs/implementation-prompt.md`, `docs/runtime-probe.md`, `docs/live-model-probe.md`.
-- GitNexus index (783 nodes / 1,178 edges / 20 clusters / 28 flows); wiki generation attempted (status recorded in `docs/evidence.md` §8 and `docs/gap-analysis.md` G-10).
+- GitNexus index (783 nodes / 1,178 edges / 20 clusters / 28 flows); 18 generated wiki pages published under `docs/wiki/` with an index; observability page + generator index incomplete (full wiki **NOT VERIFIED**, see evidence §8).
 - Markdown checker extended to `prompts/`, `skills/`, `.claude/commands/`, `.opencode/commands/`.
 - Template pack updates (`codeflow-demo` `6c72872`, `poc-demo-new` `c68bef2`): pipeline entry, residual specs/commands hygiene, starter markdown checker skips verbatim `docs/pack/` copies.
 

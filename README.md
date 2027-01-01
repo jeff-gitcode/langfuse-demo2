@@ -6,7 +6,7 @@ using a synthetic HR admin assistant ("行政小助手": 开证明 / 查班车) 
 local Langfuse instance for trace and score storage.
 
 - **Repository:** [github.com/jeff-gitcode/langfuse-demo2](https://github.com/jeff-gitcode/langfuse-demo2) — hosted CI verified (run `53126872624` on `252e41a`; earlier `53125467597` on `185c885`).
-- **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
+- **Changelog:** [`CHANGELOG.md`](CHANGELOG.md) · **Generated wiki (partial):** [`docs/wiki/README.md`](docs/wiki/README.md)
 - **Source requirements:** [`docs/input-requirements.md`](docs/input-requirements.md)
 - **Build contract:** [`docs/build-contract.md`](docs/build-contract.md)
 - **Traceability:** [`docs/traceability.md`](docs/traceability.md)
@@ -141,7 +141,7 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 | Live Langfuse verify (`scripts/verify_langfuse.py`) | 16/16 traces confirmed (4 spans + 3 scores each) |
 | Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v1, dataset `hr-admin-flywheel` 16 items, experiment 16/16 passed |
 | Pipeline (`scripts/pipeline.py`) | `== pipeline passed ==`; suite/flywheel/fixes/calibration/regression all ok |
-| Markdown check (`scripts/check_markdown.py`) | 45 files checked, 3 `docs/pack/` copies skipped, 0 problems |
+| Markdown check (`scripts/check_markdown.py`) | 64 files checked, 3 `docs/pack/` copies skipped, 0 problems |
 | Hosted CI (GitHub Actions) | run `53126872624` on `252e41a`: success (`offline` job: sync, 112-test gate, probe, markdown); earlier `53125467597` on `185c885` |
 | Live-LLM regression compare (`--judge-mode llm`) | baseline 16/16, faulted 10/16 (6 regressed, compare exit 1), reverted 16/16 (exit 0) |
 | Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + label reviews (C7/C26/C29): exact 0.9667 (29/30), 0 errors; residual C12 documented |
