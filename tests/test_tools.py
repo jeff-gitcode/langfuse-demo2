@@ -18,22 +18,22 @@ def test_archive_included_when_requested() -> None:
 
 def test_retrieve_prefers_direction() -> None:
     chunks = retrieve(
-        "总部→研发园 班车 发车时间 明天",
+        "Headquarters→R&D Park shuttle departure times tomorrow",
         top_k=5,
-        prefer_text="总部 → 研发园",
+        prefer_text="Headquarters → R&D Park",
         source_filter="bus_timetable.md",
     )
-    assert "总部 → 研发园" in chunks[0]["section"]
+    assert "Headquarters → R&D Park" in chunks[0]["section"]
     assert "8:30" in chunks[0]["text"]
 
 
 def test_stale_index_ranks_archive_first() -> None:
     chunks = retrieve(
-        "研发园→总部 班车 发车时间 明天",
+        "R&D Park→Headquarters shuttle departure times tomorrow",
         top_k=1,
         include_archive=True,
         prefer_archive=True,
-        prefer_text="研发园 → 总部",
+        prefer_text="R&D Park → Headquarters",
         source_filter="bus_timetable.md",
     )
     assert chunks[0]["source"] == "bus_timetable_v1.md"
@@ -42,10 +42,10 @@ def test_stale_index_ranks_archive_first() -> None:
 
 def test_handbook_retrieval_has_policy_facts() -> None:
     chunks = retrieve(
-        "在职证明 贷款 用途 审批 份数 办理 时限",
+        "employment certificate loan purpose approval copies processing time",
         top_k=5,
         source_filter="hr_handbook.md",
     )
     joined = "\n".join(chunk["text"] for chunk in chunks)
-    assert "部门主管审批" in joined
-    assert "财务复核" in joined
+    assert "department manager approval" in joined
+    assert "finance review" in joined

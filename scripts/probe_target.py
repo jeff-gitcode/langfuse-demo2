@@ -14,27 +14,27 @@ from flywheel.app import run_target  # noqa: E402
 
 CHECKS = (
     (
-        "bus route without 班车 keyword",
-        "我明天去总部开会，几点有车",
-        "研发园→总部班车明天发车时间：8:00、9:00、13:30、18:30。",
+        "bus route without shuttle keyword",
+        "I'm going to Headquarters tomorrow, what time is there a ride?",
+        "R&D Park→Headquarters shuttle tomorrow departure times: 8:00, 9:00, 13:30, 18:30.",
         ("route", "retrieve_knowledge"),
     ),
     (
         "bus timetable latest version",
-        "明天研发园到总部的班车几点",
-        "研发园→总部班车明天发车时间：8:00、9:00、13:30、18:30。",
+        "What time is the shuttle from R&D Park to Headquarters tomorrow?",
+        "R&D Park→Headquarters shuttle tomorrow departure times: 8:00, 9:00, 13:30, 18:30.",
         ("route", "retrieve_knowledge"),
     ),
     (
         "proof answer with slots",
-        "帮我开个在职证明，贷款用，2份",
-        "可以开具在职证明（贷款用），2份；需部门主管审批，1 个工作日内办结。",
+        "Please issue an employment certificate for a loan, 2 copies",
+        "An employment certificate (purpose: loan) can be issued, 2 copies; it requires department manager approval and is completed within 1 working day.",
         ("route", "retrieve_knowledge"),
     ),
     (
         "unknown intent guard",
-        "今天天气怎么样",
-        "我可以帮您办理在职/收入证明，或查询班车时刻，请说明需求。",
+        "What's the weather like today?",
+        "I can help with employment/income certificates or shuttle schedules. Please tell me what you need.",
         ("route",),
     ),
 )

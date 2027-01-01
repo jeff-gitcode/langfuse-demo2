@@ -17,23 +17,23 @@ from evals.scenarios import all_scenarios  # noqa: E402
 
 SUGGESTIONS = {
     "routing_error": [
-        "在 `src/flywheel/router.py` 的固定路由规则中补充 few-shot 示例 / 正则（无关键词问法也要归到正确意图）。",
-        "把下面的用户原话加入 few-shot 集合并重跑回归。",
+        "Add few-shot examples / regex rules to the fixed router in `src/flywheel/router.py` so keyword-less questions route to the right intent.",
+        "Add the user utterances below to the few-shot set and rerun regression.",
     ],
     "retrieval_miss": [
-        "更新 `data/knowledge/` 到最新版本，确认归档目录不进入线上索引。",
-        "在 `src/flywheel/tools.py::ALIASES` 补充别名映射；必要时调大 `RETRIEVAL_TOP_K`。",
-        "核对检索结果是否包含期望事实、是否混入过时事实。",
+        "Update `data/knowledge/` to the latest version and make sure archived files never enter the live index.",
+        "Add alias mappings in `src/flywheel/tools.py::ALIASES`; raise `RETRIEVAL_TOP_K` if needed.",
+        "Check that retrieved chunks contain the expected facts and no stale facts.",
     ],
     "slot_stuck": [
-        "在 `src/flywheel/slots.py::merge_slots` 中把用户已提供的槽位写回会话，已填槽位不再重复询问。",
-        "多轮测试：同一槽位只问一次。",
+        "Write user-provided slots back into the session in `src/flywheel/slots.py::merge_slots`; never re-ask filled slots.",
+        "Multi-turn test: each slot is asked at most once.",
     ],
     "prompt_ambiguity": [
-        "改写系统提示/生成分支：信息不全先澄清类型与用途；咨询类问题只回答政策，不直接提交申请。",
+        "Tighten the system prompt / generation branch: clarify type and purpose when information is incomplete; policy questions get a policy answer without submitting an application.",
     ],
     "answer_mismatch": [
-        "人工复核该 case：补充到评测集并检查生成模板。",
+        "Manually review the case, add it to the evaluation set, and inspect the generation template.",
     ],
 }
 

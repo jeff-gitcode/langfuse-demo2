@@ -3,7 +3,7 @@
 - Judge mode: `rubric`
 - Scenarios: 16 (synthetic, derived from the WeChat article; not 300 real utterances)
 
-## Effect metrics (with 口径)
+## Effect metrics (with definitions)
 
 | Metric | Definition | Baseline | Fixed |
 |---|---|---|---|
@@ -24,20 +24,20 @@
 
 | ID | Input | Actual answer | Root cause | Remediation |
 |---|---|---|---|---|
-| S1 | 我明天去总部开会，几点有车 | 已为您提交在职证明申请。 | `routing_error` | 补充路由规则/few-shot 示例（如『去总部 + 几点』这类无关键词问法归到查班车）。 |
-| S2 | 明天研发园到总部的班车几点 | 研发园→总部班车明天发车时间：7:30、9:00、13:00、18:00。 | `retrieval_miss` | 更新知识库到最新版本、剔除旧版归档、补充别名映射（总部班车=通勤车）并调大 top_k。 |
-| S3 | 开个收入证明，签证用 / 签证啊 | 请问用途是什么？（例如签证、贷款、租房） | `slot_stuck` | 将槽位状态写回会话上下文，用户已提供的槽位不再重复询问。 |
-| S4 | 我这个证明能用来办签证吗 | 已为您提交在职证明申请。 | `prompt_ambiguity` | 改写系统提示：信息不全先确认类型和用途；咨询类问题只回答政策，不直接提交申请。 |
-| S5 | 帮我开个在职证明，贷款用，2份 | 请问用途是什么？（例如签证、贷款、租房） | `slot_stuck` | 将槽位状态写回会话上下文，用户已提供的槽位不再重复询问。 |
-| S6 | 明天总部回研发园的班车几点 | 总部→研发园班车明天发车时间：8:00、10:00、14:00、18:30。 | `retrieval_miss` | 更新知识库到最新版本、剔除旧版归档、补充别名映射（总部班车=通勤车）并调大 top_k。 |
-| S7 | 开个证明 | 已为您提交在职证明申请。 | `prompt_ambiguity` | 改写系统提示：信息不全先确认类型和用途；咨询类问题只回答政策，不直接提交申请。 |
-| S9 | 开个收入证明，贷款用，3份 | 请问用途是什么？（例如签证、贷款、租房） | `slot_stuck` | 将槽位状态写回会话上下文，用户已提供的槽位不再重复询问。 |
-| S10 | 开个在职证明，落户用 | 请问用途是什么？（例如签证、贷款、租房） | `slot_stuck` | 将槽位状态写回会话上下文，用户已提供的槽位不再重复询问。 |
-| S11 | 下周三研发园到总部的班车几点 | 研发园→总部班车下周三发车时间：7:30、9:00、13:00、18:00。 | `retrieval_miss` | 更新知识库到最新版本、剔除旧版归档、补充别名映射（总部班车=通勤车）并调大 top_k。 |
-| S12 | 明天研发园到总部的班车几点 / 开个在职证明，贷款用 | 请问用途是什么？（例如签证、贷款、租房） | `slot_stuck` | 将槽位状态写回会话上下文，用户已提供的槽位不再重复询问。 |
-| S13 | 开个证明 / 在职证明，签证用 | 请问用途是什么？（例如签证、贷款、租房） | `slot_stuck` | 将槽位状态写回会话上下文，用户已提供的槽位不再重复询问。 |
-| S15 | 总部班车几点 | 研发园→总部班车工作日发车时间：7:30、9:00、13:00、18:00。 | `retrieval_miss` | 更新知识库到最新版本、剔除旧版归档、补充别名映射（总部班车=通勤车）并调大 top_k。 |
-| S16 | 明天研发园到总部最早一班车几点 | 研发园→总部班车明天发车时间：7:30、9:00、13:00、18:00。 | `retrieval_miss` | 更新知识库到最新版本、剔除旧版归档、补充别名映射（总部班车=通勤车）并调大 top_k。 |
+| S1 | I'm going to Headquarters tomorrow, what time is there a ride? | Your employment certificate application has been submitted. | `routing_error` | Add router rules / few-shot examples (e.g. route 'to Headquarters + what time' questions without keywords to shuttle lookup). |
+| S2 | What time is the shuttle from R&D Park to Headquarters tomorrow? | R&D Park→Headquarters shuttle tomorrow departure times: 7:30, 9:00, 13:00, 18:00. | `retrieval_miss` | Update the knowledge base to the latest version, exclude stale archives, add alias mapping (headquarters shuttle = commuter shuttle) and increase top_k. |
+| S3 | I need an income certificate for a visa / For a visa | What is the purpose? (for example: visa, loan, rental) | `slot_stuck` | Write provided slots back into the session state so the agent stops re-asking slots the user already supplied. |
+| S4 | Can this certificate be used for a visa? | Your employment certificate application has been submitted. | `prompt_ambiguity` | Tighten the system prompt: confirm type and purpose before applying; policy questions get a policy answer without submitting an application. |
+| S5 | Please issue an employment certificate for a loan, 2 copies | What is the purpose? (for example: visa, loan, rental) | `slot_stuck` | Write provided slots back into the session state so the agent stops re-asking slots the user already supplied. |
+| S6 | What time is tomorrow's shuttle from Headquarters back to R&D Park? | Headquarters→R&D Park shuttle tomorrow departure times: 8:00, 10:00, 14:00, 18:30. | `retrieval_miss` | Update the knowledge base to the latest version, exclude stale archives, add alias mapping (headquarters shuttle = commuter shuttle) and increase top_k. |
+| S7 | I need a certificate | Your employment certificate application has been submitted. | `prompt_ambiguity` | Tighten the system prompt: confirm type and purpose before applying; policy questions get a policy answer without submitting an application. |
+| S9 | I need an income certificate for a loan, 3 copies | What is the purpose? (for example: visa, loan, rental) | `slot_stuck` | Write provided slots back into the session state so the agent stops re-asking slots the user already supplied. |
+| S10 | I need an employment certificate for household registration | What is the purpose? (for example: visa, loan, rental) | `slot_stuck` | Write provided slots back into the session state so the agent stops re-asking slots the user already supplied. |
+| S11 | What time is the shuttle from R&D Park to Headquarters next Wednesday? | R&D Park→Headquarters shuttle next Wednesday departure times: 7:30, 9:00, 13:00, 18:00. | `retrieval_miss` | Update the knowledge base to the latest version, exclude stale archives, add alias mapping (headquarters shuttle = commuter shuttle) and increase top_k. |
+| S12 | What time is the shuttle from R&D Park to Headquarters tomorrow? / I need an employment certificate for a loan | What is the purpose? (for example: visa, loan, rental) | `slot_stuck` | Write provided slots back into the session state so the agent stops re-asking slots the user already supplied. |
+| S13 | I need a certificate / An employment certificate, for a visa | What is the purpose? (for example: visa, loan, rental) | `slot_stuck` | Write provided slots back into the session state so the agent stops re-asking slots the user already supplied. |
+| S15 | What time is the headquarters shuttle? | R&D Park→Headquarters shuttle weekday departure times: 7:30, 9:00, 13:00, 18:00. | `retrieval_miss` | Update the knowledge base to the latest version, exclude stale archives, add alias mapping (headquarters shuttle = commuter shuttle) and increase top_k. |
+| S16 | What time is the earliest shuttle from R&D Park to Headquarters tomorrow? | R&D Park→Headquarters shuttle tomorrow departure times: 7:30, 9:00, 13:00, 18:00. | `retrieval_miss` | Update the knowledge base to the latest version, exclude stale archives, add alias mapping (headquarters shuttle = commuter shuttle) and increase top_k. |
 
 ## Design parameters (not effect metrics)
 
@@ -47,6 +47,6 @@
 
 ## Not verified in this POC
 
-- 100-sample human-annotated judge calibration and 300 real utterances (article's production 口径): NOT VERIFIED; this POC uses synthetic fixtures.
+- 100-sample human-annotated judge calibration and 300 real utterances (the article's production definition): NOT VERIFIED; this POC uses synthetic fixtures.
 - Live LLM judge (`JUDGE_MODE=llm`) and hosted CI: see docs/evidence.md and docs/verification.md for observed status.
 

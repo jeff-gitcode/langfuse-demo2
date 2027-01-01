@@ -6,7 +6,7 @@ A reusable, honest data-flywheel POC that a reader can run offline, inspect live
 ## Target capabilities and acceptance
 | Target | Acceptance | Status |
 |---|---|---|
-| Real judge calibration | 30–100 human-labeled utterances; exact/within-1 agreement reported with 口径; prompt version bumped if anchors change | 30 synthetic labels: rubric 1.0, live 0.9667; **real human labels NOT VERIFIED** |
+| Real judge calibration | 30–100 human-labeled utterances; exact/within-1 agreement reported with definitions; prompt version bumped if anchors change | 30 synthetic English labels: rubric 1.0, live 0.8667 (0.9 within-1); **real human labels NOT VERIFIED** |
 | Live-LLM regression gate | `prepare_regression_demo.py --judge-mode llm` / opt-in gate path; offline gate stays rubric | **Done (v0.2.0)**: baseline 16/16, faulted 10/16, reverted 16/16; compare exits 1/0 |
 | Hosted CI verified | remote configured; `ci.yml` green run ID recorded | **Done**: `jeff-gitcode/langfuse-demo2`, run `53125467597` on `185c885` |
 | Published reuse assets | prompts/commands/skill linked; pack copies and external references explicit | Done in P1/P2 |

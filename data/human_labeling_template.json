@@ -1,20 +1,20 @@
 [
   {
     "id": "H1",
-    "input": "（替换为真实用户问法）",
-    "turns": ["（替换为真实用户问法）"],
+    "input": "(replace with a real user utterance)",
+    "turns": ["(replace with a real user utterance)"],
     "expected_intent": "bus | proof | unknown",
-    "expected_output": "（人工确认的期望行为/参考答案）",
+    "expected_output": "(human-confirmed expected behavior / reference answer)",
     "required_facts": [],
     "forbidden_facts": [],
     "expected_behavior": "answer | clarify",
-    "actual_intent": "（Agent 实际路由意图）",
-    "actual_output": "（Agent 实际回答）",
+    "actual_intent": "(the agent's routed intent)",
+    "actual_output": "(the agent's actual answer)",
     "retrieval_context": [],
     "human_faithfulness": null,
     "human_intent_accuracy": null,
     "labeler": "",
     "labeled_at": "",
-    "notes": "按 docs/calibration.md 的锚点打 1-5 分；打满 30-100 条后运行 calibrate_judge.py --fixture <this file>"
+    "notes": "Score 1-5 using the anchors in docs/calibration.md; label 30-100 samples, then run calibrate_judge.py --fixture <this file>"
   }
 ]

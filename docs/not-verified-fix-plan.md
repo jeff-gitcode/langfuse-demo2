@@ -19,7 +19,7 @@
 | ID | Item | Source evidence | Type | Owner | Effort | Priority |
 |---|---|---|---|---|---|---|
 | NV-1 | Real 30–100 human-labeled judge calibration | `docs/calibration.md:51`, `docs/evidence.md:150`, `README.md:153` | External data (labels) | user + agent | S–M after data | P0 (value) |
-| NV-2 | 300 real-utterance evaluation (production 口径) | `docs/input-requirements.md:50`, `docs/09-evidence.md:21` | **Tooling DONE (v0.3.0)** — `scripts/run_batch_eval.py` + offline test; awaits real utterances | user (data) | M | P1 |
+| NV-2 | 300 real-utterance evaluation (production definition) | `docs/input-requirements.md:50`, `docs/09-evidence.md:21` | **Tooling DONE (v0.3.0)** — `scripts/run_batch_eval.py` + offline test; awaits real utterances | user (data) | M | P1 |
 | NV-3 | Production two-week windows / bad-case recurrence | `docs/evidence.md:151`, `README.md:153` | **Tooling DONE (v0.3.0)** — `scripts/recurrence_report.py` + offline test + sample; awaits deployed traffic | user (deploy) + agent | M + 2 weeks | P2 |
 | NV-4 | Full GitNexus wiki run (observability module page + generator index) | `docs/wiki/README.md:6`, `docs/evidence.md:141`, `docs/gap-analysis.md:45` | Local tooling | agent | M (~15 min runtime) | P1 |
 | NV-5 | `codegraph_explore` MCP tool not exposed in harness | `docs/system-architecture.md:3`, `docs/gap-analysis.md:7` | Environment/editor configuration | user (editor restart) / agent (config) | S | P1 |
@@ -53,16 +53,16 @@
 6. If agreement is low: revise anchors and bump `JUDGE_PROMPT_VERSION` (`src/flywheel/judge.py:13`, currently `v3` → `v4`), push prompt via `scripts/sync_langfuse.py`, re-measure. Keep `data/judge_calibration.json` (synthetic) as regression fixture.
 **Risks:** class imbalance (mostly bus/proof happy paths); include boundary/refusal utterances; label drift.
 
-### NV-2 — 300 real-utterance evaluation (production 口径)
+### NV-2 — 300 real-utterance evaluation (production definition)
 
 **Blocked by:** the 300 real utterances (can overlap NV-1) + a batch runner script.
 **Acceptance:**
 - New `scripts/run_batch_eval.py --input <jsonl> --variant fixed --judge-mode rubric|llm --workers 4 --out results/batch/eval.json` (offline-testable with a fixture, concurrency like `prepare_regression_demo.py --judge-mode llm`).
-- Report states sample range (N real utterances), metric definition (exact/within-1, pass rate, avg scores), before/after or baseline/fixed where applicable, statistical window, boundary (e.g. "不含落户/担保咨询" if excluded).
+- Report states sample range (N real utterances), metric definition (exact/within-1, pass rate, avg scores), before/after or baseline/fixed where applicable, statistical window, boundary (e.g. "excluding household registration/guarantee consultations" if excluded).
 **Steps:**
 1. [DONE v0.3.0] Added `scripts/run_batch_eval.py` + offline fixture test (`tests/test_tooling.py::test_run_batch_eval_rubric`).
 2. Run on 300 real utterances (or the subset available, e.g. 50, labelled as partial) with rubric and optionally live judge.
-3. Add result summary to `docs/evidence.md` and refresh `README.md` production-口径 line.
+3. Add result summary to `docs/evidence.md` and refresh `README.md` production-definition line.
 **Effort:** M; script built and tested; only data remains.
 
 ### NV-3 — Production two-week windows / bad-case recurrence
@@ -70,7 +70,7 @@
 **Blocked by:** production deployment with tracing enabled over ≥2 weeks.
 **Acceptance:**
 - New `scripts/recurrence_report.py --since <date> --until <date> --langfuse` (or `--from-export`) computing: traces total, bad-case rate (judge score < threshold), root-cause counts, recurrence rate for fixed case types across the window, using Langfuse public API (`/api/public/traces` + scores) or exported JSON.
-- Two-week report with 口径 in `docs/evidence.md`; windows and traffic source recorded; NOT VERIFIED remains until real traffic exists.
+- Two-week report with definitions in `docs/evidence.md`; windows and traffic source recorded; NOT VERIFIED remains until real traffic exists.
 **Steps:**
 1. [DONE v0.3.0] Built `scripts/recurrence_report.py` (`--from-export` + `--langfuse`) with offline fixture test; sample `results/sample/recurrence_flywheel.json`.
 2. Deploy/turn on `LANGFUSE_TRACING_ENABLED=1` for the POC target (or a staging shadow); ensure sessions/user IDs pseudonymized.
@@ -107,7 +107,7 @@
 | 1 | NV-4 (wiki), NV-5 (MCP config — user action) | G-10 closed or fallback recorded; MCP query observed or environment limitation recorded |
 | 2 | NV-2 batch runner script + offline test (can be built before data) | `run_batch_eval.py` tested on fixture; 300-utterance run waits on data |
 | 3 | NV-1 real labels (needs data) | Calibration report with real labels + updated prompt version if needed |
-| 4 | NV-3 production windows (needs deployment + 2 weeks) | Recurrence report over two weeks with 口径; update limits |
+| 4 | NV-3 production windows (needs deployment + 2 weeks) | Recurrence report over two weeks with definitions; update limits |
 
 **External blockers(need user):** real utterances for NV-1/NV-2 (with redaction), production deployment/traffic and 2-week window for NV-3, editor restart / MCP allow for NV-5.
 

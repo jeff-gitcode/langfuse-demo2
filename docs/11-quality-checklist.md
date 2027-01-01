@@ -11,9 +11,9 @@ Status as of 2027-01-01 (observed local runs; details in [evidence.md](evidence.
 - [x] Offline tests exit 0 (`108 passed`); probe 4/4; markdown check 0 problems.
 - [x] One-command gate exits 0 with exact marker `== all demo gates passed ==`.
 - [x] Regression compare exits 1 on faulted and 0 on reverted.
-- [x] Judge calibration measured (rubric 1.0 / live v3 0.9667 on 30 synthetic samples, residual C12); protocol + real-label template exist ([calibration.md](calibration.md)); real labels NOT VERIFIED.
+- [x] Judge calibration measured (rubric 1.0 / live v3 0.8667 exact, 0.9 within-1 on 30 synthetic English samples; residuals C12/C18/C26/C29); protocol + real-label template exist ([calibration.md](calibration.md)); real labels NOT VERIFIED.
 - [x] Root-cause attribution + fix proposals + validated auto-regression intake exist.
-- [x] Optional live evidence observed: Langfuse traces 16/16, prompt v1, dataset 16, experiment 16/16; rubric vs live judge 32/32 exact.
+- [x] Optional live evidence observed: Langfuse traces 16/16, prompt v2, dataset 16, experiment 16/16; rubric vs live judge baseline 87.5% exact / 100% within-1 / 100% pass, fixed 100%.
 - [x] Evidence retention policy recorded; small snapshots committed under `results/sample/`, generated outputs ignored.
 - [x] Prompts adopted (7 files under `prompts/`), pack copies under `docs/pack/`, links validated.
 - [x] Training docs 01–11, framework notes, lessons learned present.

@@ -1,7 +1,7 @@
 # POC Plan
 
 ## Goal
-Build a Langfuse-backed data-flywheel POC from the source article: Trace → LLM-as-Judge → root-cause attribution → fix → regression on a deterministic HR admin assistant (开证明 / 查班车).
+Build a Langfuse-backed data-flywheel POC from the source article: Trace → LLM-as-Judge → root-cause attribution → fix → regression on a deterministic HR admin assistant (certificates / shuttle lookup).
 
 ## Scope decisions (recorded before/while building)
 - Evidence scope: **Level A offline gate** + optional live Langfuse layer (traces, scores, prompt version, dataset, experiment). UI/E2E/Allure/video/Promptfoo/MCP explicitly not applicable for a backend/CLI target (`docs/build-contract.md`).

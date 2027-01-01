@@ -1,18 +1,18 @@
-# HR 制度手册（POC 合成数据）
+# HR Handbook (synthetic POC data)
 
-## 第 3 章 证明开具
+## Chapter 3: Certificates
 
-### 3.1 可开具的证明类型
-- 在职证明：证明员工当前在职状态与岗位信息。
-- 收入证明：证明员工近 12 个月的税前收入情况。
-- 其他用途（如落户、担保）不在自助办理范围，请转 HR 人工服务台。
+### 3.1 Available certificate types
+- Employment certificate: confirms the employee's current employment status and role.
+- Income certificate: confirms pre-tax income for the last 12 months.
+- Other purposes (such as household registration or guarantee) are not available through self-service; contact the HR service desk.
 
-### 3.2 用途与审批
-- 在职证明：需说明用途（签证、贷款、租房、入职背调等），由部门主管审批，1 个工作日内办结。
-- 收入证明：需说明用途（签证、贷款、租房等），由财务复核，3 个工作日内办结。
-- 份数：默认 1 份，可在申请时说明需要的份数。
+### 3.2 Purpose and approval
+- Employment certificate: state the purpose (visa, loan, rental, background check, etc.); requires department manager approval and is completed within 1 working day.
+- Income certificate: state the purpose (visa, loan, rental, etc.); requires finance review and is completed within 3 working days.
+- Copies: 1 copy by default; specify the number of copies when applying.
 
-### 3.3 办理边界
-- 签证用途：在职证明和收入证明均可用于签证申请。
-- 申请前必须确认证明类型、用途和份数；信息不全时应先向员工确认，不得直接提交申请。
-- 员工只是咨询"证明能否用于某用途"时，只解答政策并确认需求，不提交申请。
+### 3.3 Boundaries
+- Visa use: both employment and income certificates can be used for visa applications.
+- Before applying, confirm certificate type, purpose, and copies; if information is incomplete, ask the employee first and do not submit directly.
+- If the employee only asks whether a certificate can be used for a purpose, answer the policy and confirm the need without submitting an application.

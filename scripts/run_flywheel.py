@@ -26,7 +26,7 @@ def _write_report(out_dir: Path, baseline: dict, fixed: dict) -> Path:
         f"- Judge mode: `{baseline['judge_mode']}`",
         f"- Scenarios: {b['total']} (synthetic, derived from the WeChat article; not 300 real utterances)",
         "",
-        "## Effect metrics (with 口径)",
+        "## Effect metrics (with definitions)",
         "",
         "| Metric | Definition | Baseline | Fixed |",
         "|---|---|---|---|",
@@ -74,7 +74,7 @@ def _write_report(out_dir: Path, baseline: dict, fixed: dict) -> Path:
         "",
         "## Not verified in this POC",
         "",
-        "- 100-sample human-annotated judge calibration and 300 real utterances (article's production 口径): NOT VERIFIED; this POC uses synthetic fixtures.",
+        "- 100-sample human-annotated judge calibration and 300 real utterances (the article's production definition): NOT VERIFIED; this POC uses synthetic fixtures.",
         "- Live LLM judge (`JUDGE_MODE=llm`) and hosted CI: see docs/evidence.md and docs/verification.md for observed status.",
         "",
     ]

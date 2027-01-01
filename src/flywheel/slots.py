@@ -1,72 +1,100 @@
-"""Slot extraction for proof requests and bus queries."""
+"""Slot extraction for certificate requests and shuttle queries."""
 
 from __future__ import annotations
 
 import re
 
-PURPOSE_WORDS = ("签证", "贷款", "租房", "入职", "背调", "落户", "担保")
-_CN_NUMBERS = {"一": 1, "两": 2, "二": 2, "三": 3, "四": 4, "五": 5}
+PURPOSE_WORDS = (
+    "visa",
+    "loan",
+    "rental",
+    "onboarding",
+    "background check",
+    "household registration",
+    "guarantee",
+)
+_NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "a": 1, "an": 1}
 
 
 def _extract_purpose(text: str, *, fix_slots: bool) -> str | None:
-    match = re.search(r"用途(?:是|为|[:：])\s*([\u4e00-\u9fff]{2,6})", text)
+    match = re.search(r"purpose(?:\s+is)?\s*[:=]?\s*([a-z][a-z ]{1,24})", text, re.IGNORECASE)
     if match:
-        return match.group(1)
+        return match.group(1).strip().lower()
     if fix_slots:
+        lower = text.lower()
         for word in PURPOSE_WORDS:
-            if word in text:
+            if word in lower:
                 return word
     return None
 
 
 def _extract_copies(text: str) -> int | None:
-    match = re.search(r"(\d+)\s*份", text)
+    match = re.search(r"(\d+)\s*cop(?:y|ies)", text, re.IGNORECASE)
     if match:
         return int(match.group(1))
-    match = re.search(r"([一两二三四五])\s*份", text)
+    match = re.search(r"\b(one|two|three|four|five|a|an)\s+copy\b", text, re.IGNORECASE)
     if match:
-        return _CN_NUMBERS[match.group(1)]
+        return _NUMBER_WORDS[match.group(1).lower()]
     return None
 
 
 def _extract_type(text: str) -> str | None:
-    if "收入" in text:
-        return "收入证明"
-    if "在职" in text:
-        return "在职证明"
+    lower = text.lower()
+    if "income" in lower:
+        return "income certificate"
+    if "employment" in lower:
+        return "employment certificate"
     return None
 
 
 def _extract_direction(text: str) -> str | None:
-    if "总部" in text and "研发园" in text:
-        if text.index("总部") < text.index("研发园"):
-            return "总部→研发园"
-        return "研发园→总部"
-    if "总部" in text:
-        if any(token in text for token in ("回研发园", "总部回", "从总部")):
-            return "总部→研发园"
-        return "研发园→总部"
-    if "研发园" in text:
-        return "研发园→总部"
-    return None
+    lower = text.lower()
+    hq = lower.find("headquarters") if "headquarters" in lower else lower.find("hq")
+    park = lower.find("r&d park")
+    if hq == -1 and park == -1:
+        return None
+    if hq != -1 and park != -1:
+        return "Headquarters→R&D Park" if hq < park else "R&D Park→Headquarters"
+    if hq != -1:
+        if any(token in lower for token in ("back to r&d park", "from headquarters", "headquarters to r&d")):
+            return "Headquarters→R&D Park"
+        return "R&D Park→Headquarters"
+    return "R&D Park→Headquarters"
 
 
 def _extract_date(text: str) -> str | None:
-    for word in ("明天", "今天", "后天"):
-        if word in text:
+    lower = text.lower()
+    for word in ("day after tomorrow", "tomorrow", "today"):
+        if word in lower:
             return word
-    match = re.search(r"(\d{1,2}月\d{1,2}日|\d{4}-\d{2}-\d{2}|下周[一二三四五六日天]|本周[一二三四五六日天])", text)
-    return match.group(1) if match else None
+    match = re.search(
+        r"\b((?:this|next)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b",
+        text,
+        re.IGNORECASE,
+    )
+    if match:
+        return match.group(1)
+    match = re.search(
+        r"\b((?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2})\b"
+        r"|\b(\d{4}-\d{2}-\d{2})\b",
+        text,
+        re.IGNORECASE,
+    )
+    if match:
+        return match.group(1) or match.group(2)
+    return None
 
 
 def extract_slots(intent: str, query: str, *, fix_slots: bool) -> dict[str, object]:
     text = query.strip()
     if intent == "proof":
+        lower = text.lower()
+        is_question = bool(re.search(r"\?|\b(can|could|is|does|may|should|would)\b", lower))
         return {
             "proof_type": _extract_type(text),
             "purpose": _extract_purpose(text, fix_slots=fix_slots),
             "copies": _extract_copies(text),
-            "is_question": any(token in text for token in ("吗", "能否", "能不能", "是否", "可以吗")),
+            "is_question": is_question,
         }
     if intent == "bus":
         return {
@@ -80,7 +108,7 @@ def merge_slots(previous: dict[str, object], extracted: dict[str, object], *, fi
     """Fixed variant writes provided slots back into the session (slot state)."""
     if not fix_slots:
         # Baseline bug: the purpose slot is not persisted across turns, so the
-        # agent keeps asking "请问用途是什么？" even after the employee answers.
+        # agent keeps asking "What is the purpose?" even after the employee answers.
         kept = {k: v for k, v in previous.items() if k != "purpose"}
         merged = {**kept, **{k: v for k, v in extracted.items() if v is not None and k != "purpose"}}
         merged.pop("purpose", None)

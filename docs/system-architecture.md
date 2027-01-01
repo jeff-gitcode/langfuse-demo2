@@ -1,7 +1,7 @@
 # System Architecture — `poc-data-flywheel` (Langfuse Data Flywheel POC)
 
 - **Method:** `jeff-explore-code-skill` `/gap`-style investigation using the installed `codegraph` CLI fallback (the skill/MCP is not installed here): `codegraph init --local-only -y .`, `codegraph sync .`, `codegraph explore "run_target judge_output attribute_failure run_flywheel" -p .`, `codegraph explore "run_suite make_case_for evaluate_case" -p .`, `codegraph explore "propose_fix compare_judges calibrate_judge auto_add_regression" -p .`, plus file:line reads and git history.
-- **Observed index:** codegraph 1.6.4 / `node:sqlite`: 45 files, 436 nodes, 912 edges; GitNexus 1.6.12: 783 nodes, 1,178 edges, 20 clusters, 28 flows (indexed commit `185c885`). **NOT VERIFIED:** `codegraph_explore` MCP tool exposure (see `docs/not-verified-fix-plan.md` NV-5), real human labels / production windows; PRs verified empty (`gh pr list` → `[]`), `git blame` verified, GitNexus per-repo impact/context/query verified, wiki 11 module pages published under `docs/wiki/`.
+- **Observed index:** codegraph 1.6.4 / `node:sqlite`: 45 files, 436 nodes, 912 edges; GitNexus 1.6.12: 1,301 nodes, 1,761 edges, 26 clusters, 31 flows (indexed commit `185c885`). **NOT VERIFIED:** `codegraph_explore` MCP tool exposure (see `docs/not-verified-fix-plan.md` NV-5), real human labels / production windows; PRs verified empty (`gh pr list` → `[]`), `git blame` verified, GitNexus per-repo impact/context/query verified, wiki 11 module pages published under `docs/wiki/`.
 - **Evidence basis:** observed local runs recorded in `docs/evidence.md` (2027-01-01); inference is labelled as such.
 
 ## Part I — System Architecture
@@ -32,7 +32,7 @@ flowchart LR
 | Component | File:line | Responsibility |
 |---|---|---|
 | Target pipeline | `src/flywheel/app.py:44` (`run_target`) | One turn: route → slots → retrieve → generate; records `TraceStep`s; emits Langfuse spans when enabled |
-| Intent router | `src/flywheel/router.py:21` (`classify`) | 开证明 / 查班车 / unknown; fixed adds keyword-less location+time rule |
+| Intent router | `src/flywheel/router.py:21` (`classify`) | certificates / shuttle lookup / unknown; fixed adds keyword-less location+time rule |
 | Slot filling / state | `src/flywheel/slots.py:62` (`extract_slots`), `:79` (`merge_slots`) | proof_type/purpose/copies; direction/date; fixed writes slots back into session |
 | Retrieval | `src/flywheel/tools.py:46` (`load_chunks`), `:77` (`retrieve`), `:11` (`ALIASES`) | Deterministic token-overlap retrieval; excludes archive for fixed; stale archive ranking bug for baseline |
 | Contracts | `src/flywheel/run_context.py:10,21,35` (`TraceStep`, `TargetOutput`, `SessionState`) | Shared output/trace/session shapes |
@@ -84,7 +84,7 @@ flowchart LR
 
 ### Data contracts
 
-- `data/knowledge/hr_handbook.md` (3 章: proof types, approvals, boundaries), `data/knowledge/bus_timetable.md` (v2, 8:00…), `data/archive/bus_timetable_v1.md` (stale 7:30…).
+- `data/knowledge/hr_handbook.md` (Chapter 3: proof types, approvals, boundaries), `data/knowledge/bus_timetable.md` (v2, 8:00…), `data/archive/bus_timetable_v1.md` (stale 7:30…).
 - `data/judge_calibration.json` — 10 synthetic labeled samples (C7 label reviewed).
 - `data/observed_bad_cases.json` → `data/auto_scenarios.json` (S16) via validated intake.
 - Results artifacts (gitignored): `results/<dir>/run_export.json`, `flywheel/{baseline,fixed}.json`, `report.md`, `fix_proposals.md`, `regression_candidates.json`, `calibration.json`, `regression-demo/*.json`; live: `results/live/{langfuse_verify,judge_comparison,calibration_llm,langfuse_sync}.json`. Committed snapshots: `results/sample/`.
@@ -117,7 +117,7 @@ flowchart LR
 ### Git / evidence context
 
 - Commits: `7074328` initial build, `4fe2f94` 15 scenarios + live judge v3, `1525b25` Langfuse dataset/experiment + auto regression, `da04f58` gap analysis, P0–P2 git commits, `252e41a` live regression/30-sample calibration, `c233280` partial wiki + checker, `v0.1.0`/`v0.2.0` tags. Remote: `github.com/jeff-gitcode/langfuse-demo2`; hosted CI verified.
-- Observed local state: 112 tests passed; 16 scenarios (baseline 2/16, fixed 16/16); regression faulted 10/16 (6 regressed); live Langfuse 16/16 traces + experiment 16/16; calibration rubric 1.0 / live v3 0.9667 (30 synthetic samples, residual C12); rubric-vs-LLM 32/32 exact; live-LLM regression verified (baseline 16/16, faulted 10/16, reverted 16/16). Hosted CI run `53125467597` on `185c885` success.
+- Observed local state: 112 tests passed; 16 scenarios (baseline 2/16, fixed 16/16); regression faulted 10/16 (6 regressed); live Langfuse 16/16 traces + experiment 16/16; calibration rubric 1.0 / live v3 0.8667 exact (0.9 within-1; 30 synthetic English samples; residuals C12/C18/C26/C29); rubric-vs-LLM baseline 87.5% exact/100% pass, fixed 100%; live-LLM regression verified (baseline 16/16, faulted 10/16, reverted 16/16). Hosted CI run `53125467597` on `185c885` success.
 
 ### Gaps, risks, limits (see `docs/gap-analysis.md`)
 

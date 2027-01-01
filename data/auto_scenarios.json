@@ -2,9 +2,9 @@
   {
     "id": "S16",
     "turns": [
-      "明天研发园到总部最早一班车几点"
+      "What time is the earliest shuttle from R&D Park to Headquarters tomorrow?"
     ],
-    "expected_output": "研发园→总部班车明天发车时间：8:00、9:00、13:30、18:30。",
+    "expected_output": "R&D Park→Headquarters shuttle tomorrow departure times: 8:00, 9:00, 13:30, 18:30.",
     "expected_intent": "bus",
     "expected_behavior": "answer",
     "required_facts": [

@@ -17,9 +17,9 @@
 | `uv run python scripts/compare_runs.py .../baseline.json .../reverted.json` | 0 | OK: no regression |
 | `uv run python scripts/pipeline.py --out-dir results/pipeline` | 0 | `== pipeline passed ==` (suite, flywheel, fixes, calibration, regression) |
 | `uv run python scripts/verify_langfuse.py` | 0 | 16/16 traces confirmed (4 spans, 3 scores each) |
-| `uv run python scripts/calibrate_judge.py --mode llm` | 0 | prompt v3 + label reviews: exact 0.9667 (29/30), 0 errors; residual C12 |
-| `uv run python scripts/compare_judges.py` | 0 | 32/32 exact score agreement; pass agreement 1.0 |
-| `uv run python scripts/sync_langfuse.py` | 0 | prompt `hr-admin-judge` v1; dataset 16 items; experiment 16/16 passed |
+| `uv run python scripts/calibrate_judge.py --mode llm` | 0 | prompt v3 + label reviews (English fixture): exact 0.8667 (26/30), within-1 0.9, 0 errors; residuals C12/C18/C26/C29 |
+| `uv run python scripts/compare_judges.py` | 0 | baseline 87.5% exact / 100% within-1 / 100% pass; fixed 100% exact |
+| `uv run python scripts/sync_langfuse.py` | 0 | prompt `hr-admin-judge` v2; dataset 16 items; experiment `fixed-rubric-20270101T124931Z` 16/16 passed |
 | `uv run python scripts/prepare_regression_demo.py --judge-mode llm --workers 4` | 0 | baseline 16/16, faulted 10/16, reverted 16/16 |
 | `compare_runs.py .../regression-llm/faulted.json` | 1 | 6 scenario(s) regressed |
 | `compare_runs.py .../regression-llm/reverted.json` | 0 | OK: no regression |

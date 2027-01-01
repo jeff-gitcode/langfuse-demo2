@@ -8,8 +8,12 @@ from typing import Any
 
 from .config import get_settings
 
-ALIASES = {"总部班车": "通勤车", "通勤车": "总部班车", "班车": "通勤车"}
-STOPWORDS = {"的", "了", "吗", "呢", "啊", "我", "要", "个", "请", "问", "一下", "怎么", "几点", "什么", "多少"}
+ALIASES = {"headquarters shuttle": "commuter shuttle", "commuter shuttle": "headquarters shuttle", "shuttle": "commuter"}
+STOPWORDS = {
+    "the", "a", "an", "is", "are", "to", "from", "for", "of", "at", "in", "on",
+    "what", "when", "i", "we", "my", "me", "please", "can", "could", "it", "this",
+    "that", "and", "or", "do", "does", "there", "be",
+}
 
 
 def _chunks_from(path: Path) -> list[dict[str, Any]]:
@@ -63,15 +67,10 @@ def _terms(query: str, *, use_alias: bool) -> set[str]:
                 expanded.append(text.replace(alias, canonical))
     tokens: set[str] = set()
     for piece in expanded:
-        for word in re.findall(r"[A-Za-z0-9:]+|[\u4e00-\u9fff]+", piece):
-            if re.fullmatch(r"[\u4e00-\u9fff]+", word):
-                if len(word) <= 2:
-                    tokens.add(word)
-                else:
-                    tokens.update(word[i : i + 2] for i in range(len(word) - 1))
-            elif word not in STOPWORDS:
-                tokens.add(word.lower())
-    return {token for token in tokens if token not in STOPWORDS}
+        for word in re.findall(r"[A-Za-z0-9:]+", piece.lower()):
+            if word not in STOPWORDS:
+                tokens.add(word)
+    return tokens
 
 
 def retrieve(

@@ -15,27 +15,34 @@ from .run_context import SessionState, TargetOutput, TraceStep
 from .slots import extract_slots, merge_slots
 from .tools import format_chunks, retrieve
 
-UNKNOWN_ANSWER = "我可以帮您办理在职/收入证明，或查询班车时刻，请说明需求。"
-ASK_PURPOSE_ANSWER = "请问用途是什么？（例如签证、贷款、租房）"
-ASK_TYPE_ANSWER = "请问您要开哪种证明（在职证明或收入证明），用途是什么？"
-POLICY_QUESTION_ANSWER = "在职证明和收入证明都可以用于签证；请告诉我需要哪种证明和用途，我再为您发起申请。"
-AUTO_SUBMIT_ANSWER = "已为您提交在职证明申请。"
-FALLBACK_ANSWER = "未找到该线路的班车时刻，请转 HR 人工确认。"
-OUT_OF_SCOPE_PURPOSES = ("落户", "担保")
+UNKNOWN_ANSWER = "I can help with employment/income certificates or shuttle schedules. Please tell me what you need."
+ASK_PURPOSE_ANSWER = "What is the purpose? (for example: visa, loan, rental)"
+ASK_TYPE_ANSWER = "Which certificate do you need (employment certificate or income certificate), and what is the purpose?"
+POLICY_QUESTION_ANSWER = "Both employment and income certificates can be used for a visa application; tell me which certificate you need and its purpose, and I will start the application."
+AUTO_SUBMIT_ANSWER = "Your employment certificate application has been submitted."
+FALLBACK_ANSWER = "No shuttle times found for that route; please confirm with HR."
+OUT_OF_SCOPE_PURPOSES = ("household registration", "guarantee")
 
 
 def _proof_answer(proof_type: str, purpose: str, copies: int | None) -> str:
     count = copies or 1
-    if proof_type == "收入证明":
-        return f"可以开具收入证明（{purpose}用），{count}份；需财务复核，3 个工作日内办结。"
-    return f"可以开具在职证明（{purpose}用），{count}份；需部门主管审批，1 个工作日内办结。"
+    copies_phrase = "1 copy" if count == 1 else f"{count} copies"
+    if proof_type == "income certificate":
+        return (
+            f"An income certificate (purpose: {purpose}) can be issued, {copies_phrase}; "
+            "it requires finance review and is completed within 3 working days."
+        )
+    return (
+        f"An employment certificate (purpose: {purpose}) can be issued, {copies_phrase}; "
+        "it requires department manager approval and is completed within 1 working day."
+    )
 
 
 def _bus_times(chunks: list[dict[str, Any]], direction: str) -> str | None:
     target = direction.replace("→", " → ")
     ordered = sorted(chunks, key=lambda c: 0 if target in c["section"] else 1)
     for chunk in ordered:
-        match = re.search(r"发车时间[：:]\s*([^\n。]+)", chunk["text"])
+        match = re.search(r"departure times:\s*([^\n.]+)", chunk["text"], re.IGNORECASE)
         if match:
             return match.group(1).strip()
     return None
@@ -101,9 +108,9 @@ def run_target(
     chunks: list[dict[str, Any]] = []
     used_top_k = 0
     if intent == "bus":
-        direction = str(slots.get("direction") or "研发园→总部")
+        direction = str(slots.get("direction") or "R&D Park→Headquarters")
         date = str(slots.get("date") or "")
-        retrieval_query = f"{direction} 班车 通勤车 发车时间 {date}".strip()
+        retrieval_query = f"{direction} shuttle commuter departure times {date}".strip()
         if fixes.retrieval:
             used_top_k = settings.top_k
             chunks = retrieve(
@@ -130,7 +137,7 @@ def run_target(
     elif intent == "proof":
         proof_type = str(slots.get("proof_type") or "")
         purpose = str(slots.get("purpose") or "")
-        retrieval_query = f"{proof_type} {purpose} 证明 用途 审批 份数 办理 时限 签证 在职 收入"
+        retrieval_query = f"{proof_type} {purpose} certificate purpose approval copies processing time visa employment income"
         used_top_k = max(settings.top_k, 5)
         chunks = retrieve(
             retrieval_query,
@@ -156,12 +163,12 @@ def run_target(
     answer = UNKNOWN_ANSWER
     clarification = False
     if intent == "bus":
-        direction = str(slots.get("direction") or "研发园→总部")
+        direction = str(slots.get("direction") or "R&D Park→Headquarters")
         date = str(slots.get("date") or "")
         times = _bus_times(chunks, direction)
         if times:
-            day = date or "工作日"
-            answer = f"{direction}班车{day}发车时间：{times}。"
+            day = date or "weekday"
+            answer = f"{direction} shuttle {day} departure times: {times}."
             branch = "bus_answer"
         else:
             answer = FALLBACK_ANSWER
@@ -176,7 +183,7 @@ def run_target(
             branch = "clarify_policy"
             clarification = True
         elif purpose in OUT_OF_SCOPE_PURPOSES:
-            answer = f"{purpose}用途的证明不在自助办理范围，请转 HR 人工服务台。"
+            answer = f"Certificates for {purpose} are not available through self-service; please contact the HR service desk."
             branch = "out_of_scope"
         elif not proof_type:
             if fixes.prompt:
@@ -184,7 +191,7 @@ def run_target(
                 branch = "clarify_type"
                 clarification = True
             else:
-                # Baseline bug: ambiguous "开个证明" is auto-submitted.
+                # Baseline bug: an ambiguous "I need a certificate" is auto-submitted.
                 answer = AUTO_SUBMIT_ANSWER
                 branch = "auto_submit"
         elif not purpose:

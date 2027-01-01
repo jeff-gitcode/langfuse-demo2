@@ -1,8 +1,8 @@
 # Data Flywheel POC — Trace + LLM-as-Judge + Attribution + Regression on Langfuse
 
 A deterministic, offline-first POC implementing the data flywheel described in the source article
-《数据飞轮：用 Trace 与 LLM-as-Judge，让 Agent 自己越转越准》 (source link intentionally omitted),
-using a synthetic HR admin assistant ("行政小助手": 开证明 / 查班车) as the target and a real
+Data Flywheel: Using Trace and LLM-as-Judge to Make Agents More Accurate (source link intentionally omitted),
+using a synthetic HR admin assistant (certificates / shuttle lookup) as the target and a real
 local Langfuse instance for trace and score storage.
 
 - **Repository:** [github.com/jeff-gitcode/langfuse-demo2](https://github.com/jeff-gitcode/langfuse-demo2) — hosted CI verified (runs `53133867976` on `c651fa0`, `53129458947` on `c233280`, `53126872624` on `252e41a`, `53125467597` on `185c885`).
@@ -25,11 +25,11 @@ local Langfuse instance for trace and score storage.
 
 | Article stage | POC implementation |
 |---|---|
-| 采集 Trace | Every turn records `route` → `slots` → `retrieve` → `generate` steps (input/output/metadata); emitted as nested Langfuse spans when tracing is on. |
+| Collect Trace | Every turn records `route` → `slots` → `retrieve` → `generate` steps (input/output/metadata); emitted as nested Langfuse spans when tracing is on. |
 | LLM-as-Judge | `faithfulness` and `intent_accuracy` scored 1–5 with one-sentence reasons; deterministic rubric mode offline, optional live OpenCode judge (`JUDGE_MODE=llm`). |
-| 根因归因 | Failing traces classified as `routing_error`, `retrieval_miss`, `slot_stuck`, or `prompt_ambiguity` with evidence and remediation. |
-| 进化闭环 | `baseline` variant reproduces the article's four bugs; `fixed` variant applies all four remediations; regression compare proves no old case regressed. |
-| 效果口径 | Flywheel report separates design parameters from effect metrics (pass rate, avg scores, bad-case recurrence) and lists unverified production metrics. |
+| Root-cause attribution | Failing traces classified as `routing_error`, `retrieval_miss`, `slot_stuck`, or `prompt_ambiguity` with evidence and remediation. |
+| Evolution loop | `baseline` variant reproduces the article's four bugs; `fixed` variant applies all four remediations; regression compare proves no old case regressed. |
+| Effect definitions | Flywheel report separates design parameters from effect metrics (pass rate, avg scores, bad-case recurrence) and lists unverified production metrics. |
 | Langfuse dataset/experiment | Scenarios pushed as dataset `hr-admin-flywheel`; fixed variant run as a Langfuse experiment with per-item evaluations; judge prompt stored as `hr-admin-judge`. |
 | Auto regression | `scripts/auto_add_regression.py` validates an observed bad case (baseline fails, fixed passes) and appends it to `data/auto_scenarios.json` (S16 added this way). |
 | Fix proposals | `scripts/propose_fix.py` turns baseline bad cases + attribution into `fix_proposals.md` and regression candidates. |
@@ -52,7 +52,7 @@ flowchart LR
 
 ```bash
 uv sync
-uv run python -m flywheel "明天研发园到总部的班车几点"
+uv run python -m flywheel "What time is the shuttle from R&D Park to Headquarters tomorrow?"
 LANGFUSE_TRACING_ENABLED=0 uv run pytest -q
 LANGFUSE_TRACING_ENABLED=0 RESULTS_DIR=results/final bash scripts/run_evals.sh
 ```
@@ -65,12 +65,12 @@ uv run python scripts/run_flywheel.py --out-dir results/flywheel
 cat results/flywheel/report.md
 
 # reproduce one article failure directly
-uv run python -m flywheel "我明天去总部开会，几点有车" --variant baseline   # -> 已为您提交在职证明申请。
-uv run python -m flywheel "我明天去总部开会，几点有车"                      # -> 8:00、9:00、13:30、18:30
+uv run python -m flywheel "I'm going to Headquarters tomorrow, what time is there a ride?" --variant baseline   # -> Your employment certificate application has been submitted.
+uv run python -m flywheel "I'm going to Headquarters tomorrow, what time is there a ride?"                      # -> 8:00、9:00、13:30、18:30
 
 # multi-turn slot bug vs fix
-uv run python -m flywheel --turns "开个收入证明，签证用||签证啊" --variant baseline
-uv run python -m flywheel --turns "开个收入证明，签证用||签证啊"
+uv run python -m flywheel --turns "I need an income certificate for a visa||For a visa" --variant baseline
+uv run python -m flywheel --turns "I need an income certificate for a visa||For a visa"
 ```
 
 Live Langfuse verification (requires `.env` with working keys; server running):
@@ -145,21 +145,21 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 | `uv run python scripts/probe_target.py` | `target probe: 4/4 checks passed`; exit 0 |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `== all demo gates passed ==`; suite `16/16` |
 | Flywheel baseline → fixed | baseline `2/16` passed, 14 bad cases (routing 1, retrieval 5, slot 6, prompt 2); fixed `16/16` passed |
-| Judge calibration (30 synthetic labeled samples) | rubric: exact `1.0`; live judge v3: exact `0.9667` (29/30), 0 errors |
+| Judge calibration (30 synthetic labeled samples) | rubric: exact `1.0`; live judge v3: exact `0.8667` (26/30), within-1 `0.9`, 0 errors |
 | Compare baseline vs faulted (`retrieval_miss`) | exit 1; `6 scenario(s) regressed` |
 | Compare baseline vs reverted | exit 0; `OK: no regression` |
 | Live Langfuse verify (`scripts/verify_langfuse.py`) | 16/16 traces confirmed (4 spans + 3 scores each) |
-| Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v1, dataset `hr-admin-flywheel` 16 items, experiment 16/16 passed |
+| Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v2, dataset `hr-admin-flywheel` 16 items, experiment `fixed-rubric-20270101T124931Z` 16/16 passed |
 | Pipeline (`scripts/pipeline.py`) | `== pipeline passed ==`; suite/flywheel/fixes/calibration/regression all ok |
 | Markdown check (`scripts/check_markdown.py`) | 71 files checked, 3 `docs/pack/` copies skipped, 0 problems |
 | Hosted CI (GitHub Actions) | runs `53133867976` on `c651fa0` (114-test gate), `53129458947`, `53126872624`, `53125467597`: success |
 | Live-LLM regression compare (`--judge-mode llm`) | baseline 16/16, faulted 10/16 (6 regressed, compare exit 1), reverted 16/16 (exit 0) |
-| Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + label reviews (C7/C26/C29): exact 0.9667 (29/30), 0 errors; residual C12 documented |
-| Rubric vs live LLM judge (`scripts/compare_judges.py`) | 32/32 runs exact agreement; baseline 2 vs 2 passed, fixed 16 vs 16 |
+| Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + label reviews (C7/C26/C28/C29): English fixture exact 0.8667 (26/30), within-1 0.9, 0 errors; residuals C12/C18/C26/C29 documented |
+| Rubric vs live LLM judge (`scripts/compare_judges.py`) | baseline: exact 87.5% / within-1 100% / pass agreement 100% (2 vs 2); fixed: exact 100% (16 vs 16) |
 
 ## Scope and limits
 
 - Deterministic local POC; synthetic data only. The live LLM judge is optional and not part of the offline gate.
-- Article's production 口径 (100 human-annotated judge samples, 300 real utterances, two-week windows) is **NOT VERIFIED** here; this POC uses 16 synthetic scenarios (one auto-ingested observed case) and 30 synthetic calibration samples (model-authored labels pending human review); a labeling queue/template is provided for real labels.
+- Article's production definition (100 human-annotated judge samples, 300 real utterances, two-week windows) is **NOT VERIFIED** here; this POC uses 16 synthetic scenarios (one auto-ingested observed case) and 30 synthetic calibration samples (model-authored labels pending human review); a labeling queue/template is provided for real labels.
 - UI, browser E2E, report, video, and GIF layers are omitted and recorded as not applicable.
 - Hosted GitHub Actions CI is verified on `jeff-gitcode/langfuse-demo2` (runs `53133867976` on `c651fa0`, `53129458947`, `53126872624`, `53125467597`).

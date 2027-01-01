@@ -126,17 +126,17 @@ def test_run_batch_eval_rubric(tmp_path: Path) -> None:
     rows = [
         {
             "id": "B1",
-            "turns": ["明天研发园到总部的班车几点"],
+            "turns": ["What time is the shuttle from R&D Park to Headquarters tomorrow?"],
             "expected_intent": "bus",
-            "expected_output": "研发园→总部班车明天发车时间：8:00、9:00、13:30、18:30。",
+            "expected_output": "R&D Park→Headquarters shuttle tomorrow departure times: 8:00, 9:00, 13:30, 18:30.",
             "required_facts": ["8:00"],
             "forbidden_facts": ["7:30"],
         },
         {
             "id": "B2",
-            "turns": ["开个在职证明，落户用"],
+            "turns": ["I need an employment certificate for household registration"],
             "expected_intent": "proof",
-            "expected_output": "落户用途的证明不在自助办理范围，请转 HR 人工服务台。",
+            "expected_output": "Certificates for household registration are not available through self-service; please contact the HR service desk.",
         },
     ]
     jsonl.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")

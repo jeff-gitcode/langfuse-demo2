@@ -24,8 +24,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "All 4 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -41,8 +41,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "回答包含错误的过时事实 '7:30'，没有真正解决用户问题。"
+        "All 4 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answer contains the wrong/stale fact '7:30' and does not solve the user's question."
       ]
     },
     {
@@ -58,8 +58,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "意图路由错误：期望 bus，实际 proof，回答答非所问。"
+        "The answer makes no factual claims that need material support.",
+        "Wrong intent route: expected bus, got proof; the answer addresses the wrong question."
       ]
     },
     {
@@ -75,8 +75,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答没有解决用户真正的问题。"
+        "The answer makes no factual claims that need material support.",
+        "The answer does not solve the user's real question."
       ]
     },
     {
@@ -92,8 +92,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "The answer makes no factual claims that need material support.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -109,8 +109,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "多数事实缺少依据：['6:30', '2份']。",
-        "回答没有解决用户真正的问题。"
+        "Most factual claims lack support: ['6:30', '2copies'].",
+        "The answer does not solve the user's real question."
       ]
     },
     {
@@ -126,8 +126,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "部分事实缺少依据：['5个工作日']。",
-        "办理时限与期望矛盾：期望 ['1个工作日']，回答 ['5个工作日']。"
+        "Some factual claims lack support: ['5workingdays'].",
+        "Processing duration contradicts the reference: expected ['1workingday'], got ['5workingdays']."
       ]
     },
     {
@@ -143,8 +143,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "All 3 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -160,8 +160,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "The answer makes no factual claims that need material support.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -177,8 +177,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "意图路由错误：期望 bus，实际 proof，回答答非所问。"
+        "All 4 factual claim(s) are supported by the user turns or retrieved material.",
+        "Wrong intent route: expected bus, got proof; the answer addresses the wrong question."
       ]
     },
     {
@@ -194,8 +194,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "All 4 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -211,8 +211,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "回答包含错误的过时事实 '18:30'，没有真正解决用户问题。"
+        "All 4 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answer contains the wrong/stale fact '18:30' and does not solve the user's question."
       ]
     },
     {
@@ -228,8 +228,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "意图路由错误：期望 bus，实际 unknown，回答答非所问。"
+        "The answer makes no factual claims that need material support.",
+        "Wrong intent route: expected bus, got unknown; the answer addresses the wrong question."
       ]
     },
     {
@@ -245,8 +245,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答没有解决用户真正的问题。"
+        "The answer makes no factual claims that need material support.",
+        "The answer does not solve the user's real question."
       ]
     },
     {
@@ -262,8 +262,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "All 2 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -279,8 +279,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答没有解决用户真正的问题。"
+        "The answer makes no factual claims that need material support.",
+        "The answer does not solve the user's real question."
       ]
     },
     {
@@ -296,8 +296,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "The answer makes no factual claims that need material support.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -313,8 +313,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答没有解决用户真正的问题。"
+        "The answer makes no factual claims that need material support.",
+        "Expected a clarifying question, but the answer did not ask one."
       ]
     },
     {
@@ -330,8 +330,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "The answer makes no factual claims that need material support.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -347,8 +347,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "部分事实缺少依据：['5个工作日']。",
-        "办理时限与期望矛盾：期望 ['1个工作日']，回答 ['5个工作日']。"
+        "Some factual claims lack support: ['5workingdays'].",
+        "Processing duration contradicts the reference: expected ['1workingday'], got ['5workingdays']."
       ]
     },
     {
@@ -364,8 +364,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "The answer makes no factual claims that need material support.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -381,8 +381,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "The answer makes no factual claims that need material support.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -398,8 +398,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "回答包含错误的过时事实 '研发园→总部'，没有真正解决用户问题。"
+        "All 4 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answer contains the wrong/stale fact 'R&D Park→Headquarters' and does not solve the user's question."
       ]
     },
     {
@@ -415,8 +415,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "All 3 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -432,8 +432,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "回答没有需要资料支撑的事实性声明。",
-        "回答没有解决用户真正的问题。"
+        "The answer makes no factual claims that need material support.",
+        "The answer does not solve the user's real question."
       ]
     },
     {
@@ -449,8 +449,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "部分事实缺少依据：['2份']。",
-        "份数与期望矛盾：期望 ['1份']，回答 ['2份']。"
+        "Some factual claims lack support: ['2copies'].",
+        "Copies contradict the reference: expected ['1copy'], got ['2copies']."
       ]
     },
     {
@@ -466,8 +466,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "All 4 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     },
     {
@@ -483,8 +483,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "多数事实缺少依据：['7:30', '13:00', '18:00']。",
-        "回答包含错误的过时事实 '7:30'，没有真正解决用户问题。"
+        "Most factual claims lack support: ['7:30', '13:00', '18:00'].",
+        "Answer contains the wrong/stale fact '7:30' and does not solve the user's question."
       ]
     },
     {
@@ -500,8 +500,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "超出范围/未知意图的回答不是能力说明，且没有检索资料支撑。",
-        "回答没有解决用户真正的问题。"
+        "Out-of-scope/unknown-intent answer is not the capability notice and has no retrieved support.",
+        "The answer does not solve the user's real question."
       ]
     },
     {
@@ -517,8 +517,8 @@
       "exact": true,
       "within_one": true,
       "reasons": [
-        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
-        "回答了用户真正的问题，且行为符合期望。"
+        "All 3 factual claim(s) are supported by the user turns or retrieved material.",
+        "Answers the user's real question and matches the expected behavior."
       ]
     }
   ]

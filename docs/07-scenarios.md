@@ -4,21 +4,21 @@
 
 | ID | Turns | Expected intent | Baseline | Fixed | Article root cause |
 |---|---|---|---|---|---|
-| S1 | 我明天去总部开会，几点有车 | bus | FAIL | PASS | routing_error |
-| S2 | 明天研发园到总部的班车几点 | bus | FAIL | PASS | retrieval_miss |
-| S3 | 开个收入证明，签证用 / 签证啊 | proof | FAIL | PASS | slot_stuck |
-| S4 | 我这个证明能用来办签证吗 | proof (clarify) | FAIL | PASS | prompt_ambiguity |
-| S5 | 帮我开个在职证明，贷款用，2份 | proof | FAIL | PASS | slot_stuck |
-| S6 | 明天总部回研发园的班车几点 | bus | FAIL | PASS | retrieval_miss |
-| S7 | 开个证明 | proof (clarify) | FAIL | PASS | prompt_ambiguity |
-| S8 | 今天天气怎么样 | unknown | PASS | PASS | — |
-| S9 | 开个收入证明，贷款用，3份 | proof | FAIL | PASS | slot_stuck |
-| S10 | 开个在职证明，落户用 | proof | FAIL | PASS | slot_stuck |
-| S11 | 下周三研发园到总部的班车几点 | bus | FAIL | PASS | retrieval_miss |
-| S12 | 明天研发园到总部的班车几点 / 开个在职证明，贷款用 | proof | FAIL | PASS | slot_stuck |
-| S13 | 开个证明 / 在职证明，签证用 | proof | FAIL | PASS | slot_stuck |
+| S1 | I'm going to Headquarters tomorrow, what time is there a ride? | bus | FAIL | PASS | routing_error |
+| S2 | What time is the shuttle from R&D Park to Headquarters tomorrow? | bus | FAIL | PASS | retrieval_miss |
+| S3 | I need an income certificate for a visa / For a visa | proof | FAIL | PASS | slot_stuck |
+| S4 | Can this certificate be used for a visa? | proof (clarify) | FAIL | PASS | prompt_ambiguity |
+| S5 | Please issue an employment certificate for a loan, 2 copies | proof | FAIL | PASS | slot_stuck |
+| S6 | What time is tomorrow's shuttle from Headquarters back to R&D Park? | bus | FAIL | PASS | retrieval_miss |
+| S7 | I need a certificate | proof (clarify) | FAIL | PASS | prompt_ambiguity |
+| S8 | What's the weather like today? | unknown | PASS | PASS | — |
+| S9 | I need an income certificate for a loan, 3 copies | proof | FAIL | PASS | slot_stuck |
+| S10 | I need an employment certificate for household registration | proof | FAIL | PASS | slot_stuck |
+| S11 | What time is the shuttle from R&D Park to Headquarters next Wednesday? | bus | FAIL | PASS | retrieval_miss |
+| S12 | What time is the shuttle from R&D Park to Headquarters tomorrow? / I need an employment certificate for a loan | proof | FAIL | PASS | slot_stuck |
+| S13 | I need a certificate / An employment certificate, for a visa | proof | FAIL | PASS | slot_stuck |
 | S14 | (empty) | unknown | PASS | PASS | — |
-| S15 | 总部班车几点 | bus | FAIL | PASS | retrieval_miss |
-| S16 | 明天研发园到总部最早一班车几点 | bus | FAIL | PASS | retrieval_miss |
+| S15 | What time is the headquarters shuttle? | bus | FAIL | PASS | retrieval_miss |
+| S16 | What time is the earliest shuttle from R&D Park to Headquarters tomorrow? | bus | FAIL | PASS | retrieval_miss |
 
 Observed totals: baseline 2/16 pass (14 bad: routing 1, retrieval 5, slot 6, prompt 2); fixed 16/16.

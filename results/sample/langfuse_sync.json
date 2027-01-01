@@ -1,7 +1,7 @@
 {
   "prompt": {
     "name": "hr-admin-judge",
-    "version": 1,
+    "version": 2,
     "labels": [
       "production"
     ]
@@ -11,8 +11,8 @@
     "items": 16
   },
   "experiment": {
-    "run_name": "fixed-rubric-20270101T094137Z",
-    "experiment_id": "7dc199005fd7241c",
+    "run_name": "fixed-rubric-20270101T124931Z",
+    "experiment_id": "e24691bac907ca21",
     "item_results": 16,
     "items_passed": 16
   },

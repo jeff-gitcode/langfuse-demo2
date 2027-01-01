@@ -4,10 +4,10 @@
 uv sync
 
 # Fixed (default) vs baseline behaviours
-uv run python -m flywheel "明天研发园到总部的班车几点"
-uv run python -m flywheel "我明天去总部开会，几点有车" --variant baseline
-uv run python -m flywheel "我明天去总部开会，几点有车"
-uv run python -m flywheel --turns "开个收入证明，签证用||签证啊" --variant baseline
+uv run python -m flywheel "What time is the shuttle from R&D Park to Headquarters tomorrow?"
+uv run python -m flywheel "I'm going to Headquarters tomorrow, what time is there a ride?" --variant baseline
+uv run python -m flywheel "I'm going to Headquarters tomorrow, what time is there a ride?"
+uv run python -m flywheel --turns "I need an income certificate for a visa||For a visa" --variant baseline
 
 # Flywheel report: baseline -> fixed with attribution
 uv run python scripts/run_flywheel.py --out-dir results/flywheel

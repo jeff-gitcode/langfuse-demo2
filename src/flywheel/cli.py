@@ -11,7 +11,7 @@ from .run_context import SessionState
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run a deterministic HR admin assistant query.")
-    parser.add_argument("query", nargs="?", help="Query text, for example: 明天研发园到总部的班车几点")
+    parser.add_argument("query", nargs="?", help="Query text, for example: What time is the shuttle from R&D Park to Headquarters tomorrow?")
     parser.add_argument("--turns", help="Multiple turns separated by '||' for multi-turn demos")
     parser.add_argument("--variant", choices=("fixed", "baseline"), default=None)
     parser.add_argument("--fault", default=None, help="Optional demo fault name")

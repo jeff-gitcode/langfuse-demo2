@@ -1,12 +1,12 @@
-# 班车时刻表（POC 合成数据，v2 生效日期 2026-11-01）
+# Shuttle Timetable (synthetic POC data, v2 effective 2026-11-01)
 
-## 线路：研发园 → 总部
-工作日发车时间：8:00、9:00、13:30、18:30。
+## Route: R&D Park → Headquarters
+Weekday departure times: 8:00, 9:00, 13:30, 18:30.
 
-## 线路：总部 → 研发园
-工作日发车时间：8:30、10:00、14:00、19:00。
+## Route: Headquarters → R&D Park
+Weekday departure times: 8:30, 10:00, 14:00, 19:00.
 
-## 乘车规则
-- 节假日停运。
-- 乘车需提前 1 个工作日在 OA 预约。
-- 总部班车即通勤车，两种叫法指同一线路。
+## Boarding rules
+- No service on public holidays.
+- Book at least 1 working day ahead in the OA system.
+- The headquarters shuttle is the same as the commuter shuttle.

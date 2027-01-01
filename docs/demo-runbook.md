@@ -24,14 +24,14 @@ cat results/flywheel/report.md
 ## 3. Show individual article failures
 
 ```bash
-uv run python -m flywheel "我明天去总部开会，几点有车" --variant baseline
-uv run python -m flywheel "我明天去总部开会，几点有车"
-uv run python -m flywheel "明天研发园到总部的班车几点" --variant baseline
-uv run python -m flywheel "明天研发园到总部的班车几点"
-uv run python -m flywheel --turns "开个收入证明，签证用||签证啊" --variant baseline
-uv run python -m flywheel --turns "开个收入证明，签证用||签证啊"
-uv run python -m flywheel "我这个证明能用来办签证吗" --variant baseline
-uv run python -m flywheel "我这个证明能用来办签证吗"
+uv run python -m flywheel "I'm going to Headquarters tomorrow, what time is there a ride?" --variant baseline
+uv run python -m flywheel "I'm going to Headquarters tomorrow, what time is there a ride?"
+uv run python -m flywheel "What time is the shuttle from R&D Park to Headquarters tomorrow?" --variant baseline
+uv run python -m flywheel "What time is the shuttle from R&D Park to Headquarters tomorrow?"
+uv run python -m flywheel --turns "I need an income certificate for a visa||For a visa" --variant baseline
+uv run python -m flywheel --turns "I need an income certificate for a visa||For a visa"
+uv run python -m flywheel "Can this certificate be used for a visa?" --variant baseline
+uv run python -m flywheel "Can this certificate be used for a visa?"
 ```
 
 ## 4. Judge calibration

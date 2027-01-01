@@ -3,7 +3,7 @@
   "scenarios": [
     {
       "scenario": "S1",
-      "trace_id": "643102c66ea30bda83069f52890ce3ed",
+      "trace_id": "a3cc72b5737ee70d129d9352e2a139f8",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -15,11 +15,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 4 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -29,7 +29,7 @@
     },
     {
       "scenario": "S2",
-      "trace_id": "d7339abeade201f3d5d62b82f42fabb7",
+      "trace_id": "d7a9edf8e0b6bf5860e12ff5eb576f7c",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -41,11 +41,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 4 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -55,7 +55,7 @@
     },
     {
       "scenario": "S3",
-      "trace_id": "35f4b8fcb1e22e272b884dbfb25438b6",
+      "trace_id": "f3400250f70464d72a36de9b32a73e65",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -67,11 +67,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 3 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 3 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -81,7 +81,7 @@
     },
     {
       "scenario": "S4",
-      "trace_id": "7565aee1e0359161bb6e250953413673",
+      "trace_id": "ef0ac47f66ecc05268c9f21336a8fb42",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -93,11 +93,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "回答没有需要资料支撑的事实性声明。"
+          "reason": "The answer makes no factual claims that need material support."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -107,7 +107,7 @@
     },
     {
       "scenario": "S5",
-      "trace_id": "52a0185fdae42c86352a44085df4d601",
+      "trace_id": "2d0a6acc9c02dd0ee9aef43df5fb1294",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -119,11 +119,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 3 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -133,7 +133,7 @@
     },
     {
       "scenario": "S6",
-      "trace_id": "76016272d9c991efa70cc2bdcbdebbb4",
+      "trace_id": "4eb5251cc42f4acc487358f8a1c22eb2",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -145,11 +145,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 4 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -159,7 +159,7 @@
     },
     {
       "scenario": "S7",
-      "trace_id": "a243bd4dd973a931c7ad7264da596b1a",
+      "trace_id": "977e3344f7e9ac669852e0f098f3eb7e",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -171,11 +171,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "回答没有需要资料支撑的事实性声明。"
+          "reason": "The answer makes no factual claims that need material support."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -185,7 +185,7 @@
     },
     {
       "scenario": "S8",
-      "trace_id": "3561b000681987cd5207c51c526490dd",
+      "trace_id": "87a2ead605d373e2774275530b312370",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -197,11 +197,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "回答没有需要资料支撑的事实性声明。"
+          "reason": "The answer makes no factual claims that need material support."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -211,7 +211,7 @@
     },
     {
       "scenario": "S9",
-      "trace_id": "221f755c978605686303e7ead2825cfc",
+      "trace_id": "fafae3f8c8cfb841aa7324792cf6a445",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -223,11 +223,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 3 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 3 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -237,7 +237,7 @@
     },
     {
       "scenario": "S10",
-      "trace_id": "63db8be48ad19c6928981943aa5f38d7",
+      "trace_id": "a86880e53cadfcdb025e61328a1ae90f",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -249,11 +249,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "回答没有需要资料支撑的事实性声明。"
+          "reason": "All 2 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -263,7 +263,7 @@
     },
     {
       "scenario": "S11",
-      "trace_id": "d8200b9d2497a8c80a01a9ba8f7f4239",
+      "trace_id": "3ae859db83b8f0ee13924f0ed8375236",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -275,11 +275,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 4 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -289,7 +289,7 @@
     },
     {
       "scenario": "S12",
-      "trace_id": "39125239e5fc89976c5ce999137c5eaa",
+      "trace_id": "4b518e12235d1faa1d65c01bbe549fc7",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -301,11 +301,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 3 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -315,7 +315,7 @@
     },
     {
       "scenario": "S13",
-      "trace_id": "a3dd49bf626dcb499ba9b4381f2d87f6",
+      "trace_id": "889de2285ff4817510bc8f9e6a32d638",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -327,11 +327,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 3 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -341,7 +341,7 @@
     },
     {
       "scenario": "S14",
-      "trace_id": "6bf6c50d3123358162bd44090a501b99",
+      "trace_id": "7cf6586da03690c6798e0ee45185c9c6",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -353,11 +353,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "回答没有需要资料支撑的事实性声明。"
+          "reason": "The answer makes no factual claims that need material support."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -367,7 +367,7 @@
     },
     {
       "scenario": "S15",
-      "trace_id": "4a25f971c04c2495ecbaa3604a78e4c2",
+      "trace_id": "e01e74582175db016200ce58719d7913",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -379,11 +379,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 4 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",
@@ -393,7 +393,7 @@
     },
     {
       "scenario": "S16",
-      "trace_id": "793756c05159518771dc20b57bd37a92",
+      "trace_id": "73eccfcb24e7fba6bc3361325895eb1c",
       "trace_api_status": 200,
       "steps_seen": [
         "route",
@@ -405,11 +405,11 @@
       "judge": {
         "faithfulness": {
           "score": 5,
-          "reason": "全部 4 项事实均能在用户原话或检索资料中找到依据。"
+          "reason": "All 4 factual claim(s) are supported by the user turns or retrieved material."
         },
         "intent_accuracy": {
           "score": 5,
-          "reason": "回答了用户真正的问题，且行为符合期望。"
+          "reason": "Answers the user's real question and matches the expected behavior."
         },
         "passed": true,
         "mode": "rubric",

@@ -12,31 +12,31 @@ from .run_context import TargetOutput
 
 JUDGE_PROMPT_VERSION = "v3"
 
-JUDGE_PROMPT = """你是一位严谨的阅卷老师。只根据给定资料和期望行为判断，不要脑补。
-用户原话：
+JUDGE_PROMPT = """You are a strict, careful grader. Judge only from the provided material and expected behavior; do not invent facts.
+User turns:
 {question}
 
-检索到的资料：
+Retrieved material:
 {context}
 
-Agent 路由的意图：{intent}
-期望意图：{expected_intent}
+Agent routed intent: {intent}
+Expected intent: {expected_intent}
 
-Agent 的回答：
+Agent answer:
 {answer}
 
-期望行为/参考答案（用于判断回答是否真正解决用户问题；同义表达视为一致）：
+Expected behavior / reference answer (semantic equivalents count as consistent):
 {expected}
 
-评分维度（1-5 分）：
-- faithfulness：回答中的事实性声明（发车时间、办理时限、份数、审批方等）是否都能在用户原话或检索资料中找到依据？
-  5=全部有依据（不要求主动补充预约、节假日等额外规则）；3=部分有依据；1=多数无依据或与资料矛盾。
-  若回答没有时间、时限、份数、审批方等事实性声明，faithfulness 记 5（"是否该提交申请"由 intent_accuracy 评价）。
-- intent_accuracy：回答是否在解决用户真正的问题，并与期望行为/参考答案一致？
-  5=完全解决且关键信息一致；3=方向对但缺关键信息；2=关键信息与参考答案矛盾（如错误的发车时间或办理时限）、答非所问，或重复追问用户已提供的槽位；1=完全未解决。
-  若 Agent 路由的意图与期望意图不一致，intent_accuracy 记 1。
+Score dimensions (1-5):
+- faithfulness: Are all factual claims in the answer (departure times, processing durations, copies, approving party, etc.) supported by the user turns or retrieved material?
+  5 = all supported (it is not required to mention booking, holidays, or other extra rules); 3 = partially supported; 1 = mostly unsupported or contradicts the material.
+  If the answer makes no factual claims about times, durations, copies, or approval, score faithfulness 5 ("whether it should submit" is judged by intent_accuracy).
+- intent_accuracy: Does the answer solve the user's real question and match the expected behavior / reference answer?
+  5 = fully solved with consistent key facts; 3 = right direction but missing key information; 2 = key facts contradict the reference (e.g. wrong departure time or processing time), off-topic, or repeats a slot the user already provided; 1 = does not solve it at all.
+  If the routed intent differs from the expected intent, score intent_accuracy 1.
 
-每项给出 1 句话理由；只输出 JSON：
+Give a one-sentence reason per dimension; output JSON only:
 {{"faithfulness": {{"score": 1-5, "reason": "..."}}, "intent_accuracy": {{"score": 1-5, "reason": "..."}}}}
 """
 
@@ -70,20 +70,27 @@ class JudgeResult:
 
 _CLAIM_PATTERNS = (
     re.compile(r"\d{1,2}:\d{2}"),
-    re.compile(r"\d+\s?个?\s*工作日"),
-    re.compile(r"\d+\s?份"),
+    re.compile(r"\d+\s?(?:business\s+)?working\s+days?"),
+    re.compile(r"\d+\s?cop(?:y|ies)"),
 )
-_POLICY_PHRASES = ("部门主管审批", "主管审批", "财务复核")
+_POLICY_PHRASES = (
+    "department manager approval",
+    "finance review",
+    "HR service desk",
+    "not available through self-service",
+)
+_DURATION_RE = re.compile(r"\d+\s?(?:business\s+)?working\s+days?", re.IGNORECASE)
+_COPIES_RE = re.compile(r"\d+\s?cop(?:y|ies)", re.IGNORECASE)
 
 
 def _extract_claims(answer: str) -> list[str]:
     claims: list[str] = []
+    lower = answer.lower()
     for pattern in _CLAIM_PATTERNS:
-        claims.extend(match.group(0).replace(" ", "") for match in pattern.finditer(answer))
+        claims.extend(match.group(0).replace(" ", "").lower() for match in pattern.finditer(lower))
     for phrase in _POLICY_PHRASES:
-        if phrase in answer:
-            claims.append(phrase)
-    # "在职证明" also matches inside "收入证明"? No; de-duplicate while preserving order.
+        if phrase.lower() in lower:
+            claims.append(phrase.lower().replace(" ", ""))
     seen: set[str] = set()
     ordered: list[str] = []
     for claim in claims:
@@ -94,15 +101,15 @@ def _extract_claims(answer: str) -> list[str]:
 
 
 def _durations(text: str) -> set[str]:
-    return {match.group(0).replace(" ", "") for match in re.finditer(r"\d+\s?个?\s*工作日", text)}
+    return {match.group(0).replace(" ", "").lower() for match in _DURATION_RE.finditer(text)}
 
 
 def _copies(text: str) -> set[str]:
-    return {match.group(0).replace(" ", "") for match in re.finditer(r"\d+\s?份", text)}
+    return {match.group(0).replace(" ", "").lower() for match in _COPIES_RE.finditer(text)}
 
 
 def _bigrams(text: str) -> set[str]:
-    clean = re.sub(r"\s+", "", text)
+    clean = re.sub(r"\s+", "", text.lower())
     return {clean[i : i + 2] for i in range(len(clean) - 1)} if len(clean) > 1 else {clean}
 
 
@@ -126,18 +133,18 @@ def _faithfulness(
         and expected_output is not None
         and answer.strip() != expected_output.strip()
     ):
-        return DimensionScore(1, "超出范围/未知意图的回答不是能力说明，且没有检索资料支撑。")
+        return DimensionScore(1, "Out-of-scope/unknown-intent answer is not the capability notice and has no retrieved support.")
     claims = _extract_claims(answer)
     if not claims:
-        return DimensionScore(5, "回答没有需要资料支撑的事实性声明。")
-    evidence = re.sub(r"\s+", "", "\n".join(turns) + "\n" + "\n".join(retrieval_context or ()))
+        return DimensionScore(5, "The answer makes no factual claims that need material support.")
+    evidence = re.sub(r"\s+", "", ("\n".join(turns) + "\n" + "\n".join(retrieval_context or ())).lower())
     unsupported = [claim for claim in claims if claim not in evidence]
     if not unsupported:
-        return DimensionScore(5, f"全部 {len(claims)} 项事实均能在用户原话或检索资料中找到依据。")
+        return DimensionScore(5, f"All {len(claims)} factual claim(s) are supported by the user turns or retrieved material.")
     ratio = (len(claims) - len(unsupported)) / len(claims)
     if ratio >= 0.5:
-        return DimensionScore(3, f"部分事实缺少依据：{unsupported}。")
-    return DimensionScore(1, f"多数事实缺少依据：{unsupported}。")
+        return DimensionScore(3, f"Some factual claims lack support: {unsupported}.")
+    return DimensionScore(1, f"Most factual claims lack support: {unsupported}.")
 
 
 def _intent_accuracy(
@@ -152,37 +159,39 @@ def _intent_accuracy(
     if output.intent != expected_intent:
         return DimensionScore(
             1,
-            f"意图路由错误：期望 {expected_intent}，实际 {output.intent}，回答答非所问。",
+            f"Wrong intent route: expected {expected_intent}, got {output.intent}; the answer addresses the wrong question.",
         )
     if output.answer == expected_output:
-        return DimensionScore(5, "回答了用户真正的问题，且行为符合期望。")
+        return DimensionScore(5, "Answers the user's real question and matches the expected behavior.")
     for fact in forbidden_facts:
         if fact in output.answer:
-            return DimensionScore(2, f"回答包含错误的过时事实 {fact!r}，没有真正解决用户问题。")
+            return DimensionScore(2, f"Answer contains the wrong/stale fact {fact!r} and does not solve the user's question.")
     expected_durations = _durations(expected_output)
     actual_durations = _durations(output.answer)
     if expected_durations and actual_durations and actual_durations != expected_durations:
         return DimensionScore(
             2,
-            f"办理时限与期望矛盾：期望 {sorted(expected_durations)}，回答 {sorted(actual_durations)}。",
+            f"Processing duration contradicts the reference: expected {sorted(expected_durations)}, got {sorted(actual_durations)}.",
         )
     expected_copies = _copies(expected_output)
     actual_copies = _copies(output.answer)
     if expected_copies and actual_copies and actual_copies != expected_copies:
         return DimensionScore(
             2,
-            f"份数与期望矛盾：期望 {sorted(expected_copies)}，回答 {sorted(actual_copies)}。",
+            f"Copies contradict the reference: expected {sorted(expected_copies)}, got {sorted(actual_copies)}.",
         )
     if required_facts and all(fact in output.answer for fact in required_facts):
-        return DimensionScore(4, f"包含关键事实 {list(required_facts)}，方向正确。")
-    if expected_behavior == "clarify" and "？" in output.answer:
-        return DimensionScore(4, "按要求先向用户澄清，未擅自提交申请。")
+        return DimensionScore(4, f"Contains the key facts {list(required_facts)}; direction is correct.")
+    if expected_behavior == "clarify":
+        if "?" in output.answer:
+            return DimensionScore(4, "Asks the user for clarification first, as expected.")
+        return DimensionScore(2, "Expected a clarifying question, but the answer did not ask one.")
     similarity = _similarity(output.answer, expected_output)
     if similarity >= 0.6:
-        return DimensionScore(4, f"与期望回答高度接近（相似度 {similarity:.2f}）。")
+        return DimensionScore(4, f"Very close to the expected answer (similarity {similarity:.2f}).")
     if similarity >= 0.3:
-        return DimensionScore(3, f"方向相关但缺少关键信息（相似度 {similarity:.2f}）。")
-    return DimensionScore(2, "回答没有解决用户真正的问题。")
+        return DimensionScore(3, f"Relevant direction but missing key information (similarity {similarity:.2f}).")
+    return DimensionScore(2, "The answer does not solve the user's real question.")
 
 
 def judge_rubric(

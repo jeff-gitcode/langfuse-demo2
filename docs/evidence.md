@@ -45,20 +45,20 @@ Baseline bad-case attribution (14):
 
 | ID | Input | Root cause |
 |---|---|---|
-| S1 | 我明天去总部开会，几点有车 | `routing_error` |
-| S2 | 明天研发园到总部的班车几点 | `retrieval_miss` |
-| S3 | 开个收入证明，签证用 / 签证啊 | `slot_stuck` |
-| S4 | 我这个证明能用来办签证吗 | `prompt_ambiguity` |
-| S5 | 帮我开个在职证明，贷款用，2份 | `slot_stuck` |
-| S6 | 明天总部回研发园的班车几点 | `retrieval_miss` |
-| S7 | 开个证明 | `prompt_ambiguity` |
-| S9 | 开个收入证明，贷款用，3份 | `slot_stuck` |
-| S10 | 开个在职证明，落户用 | `slot_stuck` |
-| S11 | 下周三研发园到总部的班车几点 | `retrieval_miss` |
-| S12 | 明天研发园到总部的班车几点 / 开个在职证明，贷款用 | `slot_stuck` |
-| S13 | 开个证明 / 在职证明，签证用 | `slot_stuck` |
-| S15 | 总部班车几点 | `retrieval_miss` |
-| S16 | 明天研发园到总部最早一班车几点 | `retrieval_miss` |
+| S1 | I'm going to Headquarters tomorrow, what time is there a ride? | `routing_error` |
+| S2 | What time is the shuttle from R&D Park to Headquarters tomorrow? | `retrieval_miss` |
+| S3 | I need an income certificate for a visa / For a visa | `slot_stuck` |
+| S4 | Can this certificate be used for a visa? | `prompt_ambiguity` |
+| S5 | Please issue an employment certificate for a loan, 2 copies | `slot_stuck` |
+| S6 | What time is tomorrow's shuttle from Headquarters back to R&D Park? | `retrieval_miss` |
+| S7 | I need a certificate | `prompt_ambiguity` |
+| S9 | I need an income certificate for a loan, 3 copies | `slot_stuck` |
+| S10 | I need an employment certificate for household registration | `slot_stuck` |
+| S11 | What time is the shuttle from R&D Park to Headquarters next Wednesday? | `retrieval_miss` |
+| S12 | What time is the shuttle from R&D Park to Headquarters tomorrow? / I need an employment certificate for a loan | `slot_stuck` |
+| S13 | I need a certificate / An employment certificate, for a visa | `slot_stuck` |
+| S15 | What time is the headquarters shuttle? | `retrieval_miss` |
+| S16 | What time is the earliest shuttle from R&D Park to Headquarters tomorrow? | `retrieval_miss` |
 
 (S8 and S14 guards pass in both variants.) Fixed: 16/16; bad-case recurrence 0/14.
 
@@ -68,7 +68,7 @@ Baseline bad-case attribution (14):
 
 ## 3. Live Langfuse trace verification
 
-`uv run python scripts/verify_langfuse.py` → exit 0, `live langfuse verification: 16/16 traces confirmed`. For each scenario the script confirms via `GET /api/public/traces/{id}`: trace name `hr-agent-turn`, session `eval-S<n>`, input question, output answer/intent/slots, observations `route`, `slots`, `retrieve`, `generate`, scores `faithfulness`, `intent_accuracy`, `pass`. Example trace id: `643102c66ea30bda83069f52890ce3ed` (S1).
+`uv run python scripts/verify_langfuse.py` → exit 0, `live langfuse verification: 16/16 traces confirmed`. For each scenario the script confirms via `GET /api/public/traces/{id}`: trace name `hr-agent-turn`, session `eval-S<n>`, input question, output answer/intent/slots, observations `route`, `slots`, `retrieve`, `generate`, scores `faithfulness`, `intent_accuracy`, `pass`. Example trace id: `a3cc72b5737ee70d129d9352e2a139f8` (S1, English rerun).
 
 ## 4. Judge calibration (article §4)
 
@@ -81,18 +81,24 @@ Baseline bad-case attribution (14):
 
 ### Label reviews (2027-01-01)
 
-- **C7:** answer states "5 个工作日" vs expected 1 → label `intent_accuracy` 4 → 2; rubric gained a duration-conflict rule.
-- **C26:** answer states 2份 vs expected/default 1份 → label `intent_accuracy` 4 → 2; rubric gained a copies-conflict rule.
-- **C29:** out-of-domain answer `今天晴。` for unknown intent → label `faithfulness` 5 → 1; rubric gained an unknown-intent guard rule.
+- **C7:** answer states "5 working days" vs expected 1 → label `intent_accuracy` 4 → 2; rubric gained a duration-conflict rule.
+- **C26:** answer states 2 copies vs expected/default 1 copy → label `intent_accuracy` 4 → 2; rubric gained a copies-conflict rule.
+- **C29:** out-of-domain answer `It is sunny today.` for unknown intent → label `faithfulness` 5 → 1; rubric gained an unknown-intent guard rule.
 - **C28:** stale times not present in retrieved latest context → label `faithfulness` 5 → 1.
-- **C12 (residual):** mixed-direction times for 总部→研发园; rubric/human say faithfulness 5 (numbers exist in timetable), live judge says 3 (wrong direction). Recorded as an honest residual; label not changed.
+- **C12 (residual):** mixed-direction times for Headquarters→R&D Park; rubric/human say faithfulness 5 (numbers exist in timetable), live judge says 3 (wrong direction). Recorded as an honest residual; label not changed.
 
 ### Final calibration (expanded 30-sample synthetic fixture)
 
 | Judge | Samples | Errors | Exact | Within-1 |
 |---|---|---|---|---|
 | Rubric (`--mode rubric`) | 30 | 0 | 1.0 | 1.0 |
-| Live LLM (`--mode llm`, prompt v3) | 30 | 0 | 0.9667 (29/30) | 0.9667 |
+| Live LLM (`--mode llm`, prompt v3, English fixture) | 30 | 0 | 0.8667 (26/30) | 0.9 (27/30) |
+
+English-calibration disagreements (documented, not forced):
+- **C12** (known residual): mixed-direction times; rubric/human faithfulness 5, live judge 3.
+- **C18**: auto-submitted instead of policy answer; human intent 2, live judge 1 (severity differs; within-1).
+- **C26**: 2 copies vs default 1 copy; human/rubric faithfulness 3 ("partially supported"), live judge 1 ("contradicts the material").
+- **C29**: off-topic weather answer for unknown intent; human label 1 (reviewed: no support), live judge 5 because the v3 anchor says "no factual claims → faithfulness 5" — an anchor loophole to tighten in prompt v4 (any factual claim, including off-topic, must be supported; otherwise ≤3 for non-capability answers).
 
 Note: fixture is synthetic/model-authored labels pending real human review; real 30–100 human-labeled calibration is **NOT VERIFIED** (`docs/calibration.md`).
 
@@ -100,14 +106,14 @@ Note: fixture is synthetic/model-authored labels pending real human review; real
 
 | Variant | Scored | Errors | Exact | Within-1 | Pass agreement | Rubric passed | LLM passed |
 |---|---|---|---|---|---|---|---|
-| baseline | 16 | 0 | 100.0% | 100.0% | 100.0% | 2 | 2 |
+| baseline | 16 | 0 | 87.5% | 100.0% | 100.0% | 2 | 2 |
 | fixed | 16 | 0 | 100.0% | 100.0% | 100.0% | 16 | 16 |
 
 Snapshot: `results/sample/judge_comparison.md`.
 
 ## 5. Langfuse prompt / dataset / experiment (`scripts/sync_langfuse.py`)
 
-Observed (exit 0): prompt `hr-admin-judge` v1 (`production`, config `prompt_version=v3`), dataset `hr-admin-flywheel` 16 items, experiment `fixed-rubric-20270101T094137Z` (`7dc199005fd7241c`) with 16 item results, 16/16 passed and per-item `faithfulness` / `intent_accuracy` / `pass`. Snapshot: `results/sample/langfuse_sync.json`.
+Observed (exit 0, English rerun): prompt `hr-admin-judge` **v2** (`production`, config `prompt_version=v3`), dataset `hr-admin-flywheel` 16 items, experiment `fixed-rubric-20270101T124931Z` (`e24691bac907ca21`) with 16 item results, 16/16 passed and per-item `faithfulness` / `intent_accuracy` / `pass`. (Earlier Chinese run created prompt v1 and experiment `7dc199005fd7241c`.) Snapshot: `results/sample/langfuse_sync.json`.
 
 ## 6. Hosted CI (GitHub Actions)
 
@@ -134,7 +140,7 @@ Compare: `baseline vs faulted` → exit 1, 6 scenario(s) regressed (S1, S2, S6, 
 
 ## 8. GitNexus index and wiki attempt
 
-- `gitnexus analyze .` → exit 0, 69.2s: **783 nodes, 1,178 edges, 20 clusters, 28 flows**; `gitnexus status` → up-to-date, indexed commit `185c885`.
+- `gitnexus analyze .` → exit 0, 69.2s: **1,301 nodes, 1,761 edges, 26 clusters, 31 flows**; `gitnexus status` → up-to-date, indexed commit `185c885`.
 - Wiki generation (`gitnexus wiki`) was attempted with the OpenCode `hy4-flash` model:
   1. `--provider opencode` → failed: `opencode CLI exited with code 1: Unrecognized flag: --dir`.
   2. `--provider custom` direct → failed: `MissingSessionID` (needs `x-opencode-session`).
@@ -149,6 +155,6 @@ Compare: `baseline vs faulted` → exit 1, 6 scenario(s) regressed (S1, S2, S6, 
 
 ## 10. Not verified
 
-- Real 30–100 human-labeled calibration and 300 real utterances (article's production 口径) — **NOT VERIFIED**; only 30 synthetic/model-authored labels exist.
+- Real 30–100 human-labeled calibration and 300 real utterances (article's production definition) — **NOT VERIFIED**; only 30 synthetic/model-authored labels exist.
 - Production two-week measurement windows / recurrence in production — **NOT VERIFIED**.
 - GitNexus generator index for the wiki was not emitted (two-pass merge used; curated `docs/wiki/README.md` index instead) — single-pass full-repo wiki run not completed.

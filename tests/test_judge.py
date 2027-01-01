@@ -50,15 +50,15 @@ def test_guard_scenario_passes_both_variants() -> None:
 
 def test_faithfulness_flags_unsupported_claims() -> None:
     output = TargetOutput(
-        answer="班车 6:30 发车，需 CEO 审批，2 份。",
+        answer="The shuttle leaves at 6:30; CEO approval is required, 2 copies.",
         intent="bus",
-        retrieval_context=("研发园 → 总部 发车时间：8:00、9:00、13:30、18:30。",),
+        retrieval_context=("Route: R&D Park → Headquarters — Weekday departure times: 8:00, 9:00, 13:30, 18:30.",),
     )
     result = judge_rubric(
         output,
-        turns=("明天研发园到总部的班车几点",),
+        turns=("What time is the shuttle from R&D Park to Headquarters tomorrow?",),
         expected_intent="bus",
-        expected_output="研发园→总部班车明天发车时间：8:00、9:00、13:30、18:30。",
+        expected_output="R&D Park→Headquarters shuttle tomorrow departure times: 8:00, 9:00, 13:30, 18:30.",
         required_facts=("8:00",),
     )
     assert result.faithfulness.score == 1
@@ -106,27 +106,27 @@ def test_invalid_judge_mode_raises() -> None:
 
 def test_rubric_penalises_conflicting_copies() -> None:
     output = TargetOutput(
-        answer="可以开具收入证明（签证用），2份；需财务复核，3 个工作日内办结。",
+        answer="An income certificate (purpose: visa) can be issued, 2 copies; it requires finance review and is completed within 3 working days.",
         intent="proof",
-        retrieval_context=("收入证明：需财务复核，3 个工作日内办结；份数默认 1 份。",),
+        retrieval_context=("Income certificate: requires finance review and is completed within 3 working days. Copies: 1 copy by default.",),
     )
     result = judge_rubric(
         output,
-        turns=("开个收入证明，签证用",),
+        turns=("I need an income certificate for a visa",),
         expected_intent="proof",
-        expected_output="可以开具收入证明（签证用），1份；需财务复核，3 个工作日内办结。",
-        required_facts=("收入证明", "签证", "3 个工作日"),
+        expected_output="An income certificate (purpose: visa) can be issued, 1 copy; it requires finance review and is completed within 3 working days.",
+        required_facts=("income certificate", "visa", "3 working days"),
     )
     assert result.intent_accuracy.score == 2
 
 
 def test_rubric_flags_out_of_domain_answer_for_unknown_intent() -> None:
-    output = TargetOutput(answer="今天晴。", intent="unknown", retrieval_context=None)
+    output = TargetOutput(answer="It is sunny today.", intent="unknown", retrieval_context=None)
     result = judge_rubric(
         output,
-        turns=("今天天气怎么样",),
+        turns=("What's the weather like today?",),
         expected_intent="unknown",
-        expected_output="我可以帮您办理在职/收入证明，或查询班车时刻，请说明需求。",
+        expected_output="I can help with employment/income certificates or shuttle schedules. Please tell me what you need.",
     )
     assert result.faithfulness.score == 1
     assert result.passed is False
