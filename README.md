@@ -151,7 +151,7 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 | Live Langfuse verify (`scripts/verify_langfuse.py`) | 16/16 traces confirmed (4 spans + 3 scores each) |
 | Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v2, dataset `hr-admin-flywheel` 16 items, experiment `fixed-rubric-20270101T124931Z` 16/16 passed |
 | Pipeline (`scripts/pipeline.py`) | `== pipeline passed ==`; suite/flywheel/fixes/calibration/regression all ok |
-| Markdown check (`scripts/check_markdown.py`) | 58 files checked, 3 `docs/pack/` copies skipped, 0 problems |
+| Markdown check (`scripts/check_markdown.py`) | 59 files checked, 3 `docs/pack/` copies skipped, 0 problems |
 | Hosted CI (GitHub Actions) | runs `53142076396` on `89c6bb8` (English localization, 114-test gate), `53133867976`, `53129458947`, `53126872624`, `53125467597`: success |
 | Live-LLM regression compare (`--judge-mode llm`) | baseline 16/16, faulted 10/16 (6 regressed, compare exit 1), reverted 16/16 (exit 0) |
 | Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + label reviews (C7/C26/C28/C29): English fixture exact 0.8667 (26/30), within-1 0.9, 0 errors; residuals C12/C18/C26/C29 documented |

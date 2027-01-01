@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Offline tests | `uv run pytest -q` | 114 passed | PASS |
 | Target probe | `uv run python scripts/probe_target.py` | 4/4 checks passed | PASS |
-| Markdown links | `uv run python scripts/check_markdown.py` | 58 files checked, 3 pack copies skipped, 0 problems | PASS |
+| Markdown links | `uv run python scripts/check_markdown.py` | 59 files checked, 3 pack copies skipped, 0 problems | PASS |
 | Deterministic suite | `uv run python scripts/run_suite.py --variant fixed --export ...` | 16/16 passed, exit 0 | PASS |
 | Flywheel baseline→fixed | `uv run python scripts/run_flywheel.py --out-dir ...` | baseline 2/16 (14 bad cases, 4 root causes), fixed 16/16 | PASS |
 | Fix proposals | `uv run python scripts/propose_fix.py --report .../baseline.json` | 14 bad cases grouped into 4 root causes; proposals written | PASS |

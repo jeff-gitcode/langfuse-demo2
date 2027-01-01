@@ -13,7 +13,7 @@ Observed (exit 0):
 ```text
 114 passed in 13.02s
 target probe: 4/4 checks passed
-markdown check: 58 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
+markdown check: 59 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
 { "variant": "fixed", "summary": { "total": 16, "passed": 16, "failed": 0 } }
 == data flywheel: baseline -> fixed ==
 baseline: 2/16 passed, 14 failed, pass_rate 0.125, avg intent_accuracy 2.31,
@@ -148,7 +148,7 @@ Compare: `baseline vs faulted` → exit 1, 6 scenario(s) regressed (S1, S2, S6, 
   3. Local proxy injecting session + Authorization, stream→SSE conversion → failed mid-run: `empty content from upstream` (reasoning model).
   4. Proxy with `max_tokens` floor 6000 + 3 retries → full-repo run walked every docs file under "Other"; stopped after 18 pages (8 module + 10 Other).
   5. **Completed (v0.3.0, pre-localization):** committed proxy `scripts/opencode_proxy.py`; docs-free temp copy (576 nodes / 951 edges / 26 clusters / 31 flows) → 11 module pages + 13 Other pages merged into `docs/wiki/` with a curated index.
-  6. **English regenerated (v0.4.0):** docs-free temp copy of the English tree (579 nodes / 954 edges / 26 clusters / 31 flows) → 8 module pages + overview from the English run; 2 modules failed (`Target Application Runtime`, `Evaluation Scenarios and Suite Execution`) and were produced by translating/merging the pre-localization pages. `docs/wiki/` now holds **10 module pages + overview + curated index** (0 Chinese; markdown 58 files checked, 0 problems). G-10 closed.
+  6. **English regenerated (v0.4.0):** docs-free temp copy of the English tree (579 nodes / 954 edges / 26 clusters / 31 flows) → 8 module pages + overview from the English run; 2 modules failed (`Target Application Runtime`, `Evaluation Scenarios and Suite Execution`) and were produced by translating/merging the pre-localization pages. `docs/wiki/` now holds **10 module pages + overview + curated index** (0 Chinese; markdown 59 files checked, 0 problems). G-10 closed.
 
 ## 9. Template pack sync
 
