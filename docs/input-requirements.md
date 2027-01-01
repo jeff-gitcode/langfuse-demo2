@@ -33,6 +33,12 @@ The assistant pipeline has four stages: 意图识别（路由）→ 槽位填充
 | FR-12 | Bad cases are attributed to one of four root causes with evidence and remediation. | §5 归因 |
 | FR-13 | Judge calibration reports agreement against labeled samples. | §4 裁判校准 |
 | FR-14 | Fixes are verified by regression compare: old cases must not regress. | §6 进化闭环 |
+| FR-16 | Out-of-scope proof purposes (落户/担保) transfer to HR human service desk. | §2 第三关 / handbook 3.1 |
+| FR-17 | Date-specific bus queries (e.g. 下周三) keep the requested date in the answer. | §2 第二关 日期槽位 |
+| FR-18 | A mid-conversation intent switch (bus → proof) answers the new intent with its own slots. | §2 第一关 / third turn isolation |
+| FR-19 | After a clarification question, the next turn completes the proof request. | §5 根因④ |
+| FR-20 | Empty input returns the capability guard answer. | POC guard |
+| FR-21 | Bus queries without a date default to 工作日 timetable wording. | §2 第二关 |
 
 ## Non-functional requirements
 

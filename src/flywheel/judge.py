@@ -10,21 +10,31 @@ from typing import Any, Sequence
 from .config import get_settings
 from .run_context import TargetOutput
 
-JUDGE_PROMPT = """你是一位严谨的阅卷老师。只根据给定资料判断，不要脑补。
+JUDGE_PROMPT = """你是一位严谨的阅卷老师。只根据给定资料和期望行为判断，不要脑补。
 用户原话：
 {question}
 
 检索到的资料：
 {context}
 
+Agent 路由的意图：{intent}
+期望意图：{expected_intent}
+
 Agent 的回答：
 {answer}
 
-评分维度（1-5 分）：
-- faithfulness：回答内容是否都能在给定资料中找到依据？5=全部有依据；3=部分有依据；1=无依据或与资料矛盾。
-- intent_accuracy：回答是否在解决用户真正问的问题？5=完全解决；3=方向对但缺关键步骤；1=答非所问或结论错误。
+期望行为/参考答案（用于判断回答是否真正解决用户问题；同义表达视为一致）：
+{expected}
 
-每个维度给 1 句话理由，只输出 JSON：
+评分维度（1-5 分）：
+- faithfulness：回答中的事实性声明（发车时间、办理时限、份数、审批方等）是否都能在用户原话或检索资料中找到依据？
+  5=全部有依据（不要求主动补充预约、节假日等额外规则）；3=部分有依据；1=多数无依据或与资料矛盾。
+  若回答没有时间、时限、份数、审批方等事实性声明，faithfulness 记 5（"是否该提交申请"由 intent_accuracy 评价）。
+- intent_accuracy：回答是否在解决用户真正的问题，并与期望行为/参考答案一致？
+  5=完全解决且关键信息一致；3=方向对但缺关键信息；2=关键信息与参考答案矛盾（如错误的发车时间或办理时限）、答非所问，或重复追问用户已提供的槽位；1=完全未解决。
+  若 Agent 路由的意图与期望意图不一致，intent_accuracy 记 1。
+
+每项给出 1 句话理由；只输出 JSON：
 {{"faithfulness": {{"score": 1-5, "reason": "..."}}, "intent_accuracy": {{"score": 1-5, "reason": "..."}}}}
 """
 
@@ -204,15 +214,29 @@ def judge_llm(
     prompt = JUDGE_PROMPT.format(
         question="\n".join(turns),
         context="\n".join(output.retrieval_context or ()),
+        intent=output.intent or "unknown",
+        expected_intent=expected_intent,
         answer=output.answer,
+        expected=expected_output,
     )
-    response = client.chat.completions.create(
-        model=settings.opencode_model,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0,
-        max_tokens=3000,
-    )
-    content = response.choices[0].message.content or ""
+    content = ""
+    finish_reason = ""
+    # The OpenCode model is a reasoning model: occasionally reasoning consumes the
+    # whole budget and returns empty content, so retry once with a larger budget.
+    for max_tokens in (3500, 6500):
+        response = client.chat.completions.create(
+            model=settings.opencode_model,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0,
+            max_tokens=max_tokens,
+        )
+        choice = response.choices[0]
+        finish_reason = str(choice.finish_reason)
+        content = choice.message.content or ""
+        if content.strip():
+            break
+    if not content.strip():
+        raise ValueError(f"Judge returned empty content (finish_reason={finish_reason})")
     payload = _parse_judge_json(content)
     threshold = pass_threshold or settings.judge_pass_threshold
     faithfulness = DimensionScore(

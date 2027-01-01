@@ -1,0 +1,182 @@
+{
+  "summary": {
+    "mode": "rubric",
+    "samples": 10,
+    "errors": 0,
+    "exact_agreement": 1.0,
+    "within_one_agreement": 1.0,
+    "note": "Synthetic labeled fixture for POC calibration; 100-sample human annotation is NOT VERIFIED."
+  },
+  "samples": [
+    {
+      "id": "C1",
+      "human": [
+        5,
+        5
+      ],
+      "judge": [
+        5,
+        5
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
+        "回答了用户真正的问题，且行为符合期望。"
+      ]
+    },
+    {
+      "id": "C2",
+      "human": [
+        5,
+        2
+      ],
+      "judge": [
+        5,
+        2
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
+        "回答包含错误的过时事实 '7:30'，没有真正解决用户问题。"
+      ]
+    },
+    {
+      "id": "C3",
+      "human": [
+        5,
+        1
+      ],
+      "judge": [
+        5,
+        1
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "回答没有需要资料支撑的事实性声明。",
+        "意图路由错误：期望 bus，实际 proof，回答答非所问。"
+      ]
+    },
+    {
+      "id": "C4",
+      "human": [
+        5,
+        2
+      ],
+      "judge": [
+        5,
+        2
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "回答没有需要资料支撑的事实性声明。",
+        "回答没有解决用户真正的问题。"
+      ]
+    },
+    {
+      "id": "C5",
+      "human": [
+        5,
+        5
+      ],
+      "judge": [
+        5,
+        5
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "回答没有需要资料支撑的事实性声明。",
+        "回答了用户真正的问题，且行为符合期望。"
+      ]
+    },
+    {
+      "id": "C6",
+      "human": [
+        1,
+        2
+      ],
+      "judge": [
+        1,
+        2
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "多数事实缺少依据：['6:30', '2份']。",
+        "回答没有解决用户真正的问题。"
+      ]
+    },
+    {
+      "id": "C7",
+      "human": [
+        3,
+        4
+      ],
+      "judge": [
+        3,
+        4
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "部分事实缺少依据：['5个工作日']。",
+        "与期望回答高度接近（相似度 0.91）。"
+      ]
+    },
+    {
+      "id": "C8",
+      "human": [
+        5,
+        5
+      ],
+      "judge": [
+        5,
+        5
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
+        "回答了用户真正的问题，且行为符合期望。"
+      ]
+    },
+    {
+      "id": "C9",
+      "human": [
+        5,
+        5
+      ],
+      "judge": [
+        5,
+        5
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "回答没有需要资料支撑的事实性声明。",
+        "回答了用户真正的问题，且行为符合期望。"
+      ]
+    },
+    {
+      "id": "C10",
+      "human": [
+        5,
+        1
+      ],
+      "judge": [
+        5,
+        1
+      ],
+      "exact": true,
+      "within_one": true,
+      "reasons": [
+        "全部 4 项事实均能在用户原话或检索资料中找到依据。",
+        "意图路由错误：期望 bus，实际 proof，回答答非所问。"
+      ]
+    }
+  ]
+}

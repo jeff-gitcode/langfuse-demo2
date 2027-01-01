@@ -57,7 +57,7 @@ def attribute_failure(
     forbidden_facts: Sequence[str] = (),
     expected_behavior: str = "answer",
     turns: Sequence[str] = (),
-    purpose_words: Sequence[str] = ("签证", "贷款", "租房", "入职", "背调"),
+    purpose_words: Sequence[str] = ("签证", "贷款", "租房", "入职", "背调", "落户", "担保"),
 ) -> Attribution:
     if judge.passed:
         return Attribution("none", "裁判通过，不是 bad case。", "无需处理。", False)
@@ -88,9 +88,14 @@ def attribute_failure(
     missing_required = [fact for fact in required_facts if fact not in context_text]
     stale_present = [fact for fact in forbidden_facts if fact in context_text]
     if expected_behavior == "answer" and (missing_required or stale_present):
+        details = []
+        if missing_required:
+            details.append(f"缺少 {missing_required}")
+        if stale_present:
+            details.append(f"检索到过时事实 {stale_present}")
         return Attribution(
             "retrieval_miss",
-            f"意图与槽位正确，但检索片段缺少 {missing_required or forbidden_facts}（检索来源：{_step(output, 'retrieve').get('sources', [])}）。",
+            f"意图与槽位正确，但{'，'.join(details)}（检索来源：{_step(output, 'retrieve').get('sources', [])}）。",
             REMEDIATION["retrieval_miss"],
             True,
         )

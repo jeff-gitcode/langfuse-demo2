@@ -70,7 +70,7 @@ def _write_report(out_dir: Path, baseline: dict, fixed: dict) -> Path:
         "",
         "- Trace steps per turn: route -> slots -> retrieve -> generate",
         "- Judge dimensions: faithfulness, intent_accuracy (1-5 with reason)",
-        "- Scenario count: 9; retrieval top_k fixed variant: 5",
+        f"- Scenario count: {b['total']}; retrieval top_k fixed variant: 5",
         "",
         "## Not verified in this POC",
         "",

@@ -21,6 +21,7 @@ ASK_TYPE_ANSWER = "请问您要开哪种证明（在职证明或收入证明）�
 POLICY_QUESTION_ANSWER = "在职证明和收入证明都可以用于签证；请告诉我需要哪种证明和用途，我再为您发起申请。"
 AUTO_SUBMIT_ANSWER = "已为您提交在职证明申请。"
 FALLBACK_ANSWER = "未找到该线路的班车时刻，请转 HR 人工确认。"
+OUT_OF_SCOPE_PURPOSES = ("落户", "担保")
 
 
 def _proof_answer(proof_type: str, purpose: str, copies: int | None) -> str:
@@ -174,6 +175,9 @@ def run_target(
             answer = POLICY_QUESTION_ANSWER
             branch = "clarify_policy"
             clarification = True
+        elif purpose in OUT_OF_SCOPE_PURPOSES:
+            answer = f"{purpose}用途的证明不在自助办理范围，请转 HR 人工服务台。"
+            branch = "out_of_scope"
         elif not proof_type:
             if fixes.prompt:
                 answer = ASK_TYPE_ANSWER

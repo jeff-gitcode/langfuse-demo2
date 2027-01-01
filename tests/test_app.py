@@ -106,3 +106,13 @@ def test_unknown_fault_raises() -> None:
 def test_unsupported_mode_raises() -> None:
     with pytest.raises(ValueError, match="Unsupported mode"):
         run_target("明天研发园到总部的班车几点", mode="live")
+
+
+def test_out_of_scope_purpose_transfers_to_hr() -> None:
+    output = run_target("开个在职证明，落户用")
+    assert output.answer == "落户用途的证明不在自助办理范围，请转 HR 人工服务台。"
+
+
+def test_empty_query_gets_capability_guard() -> None:
+    output = run_target("")
+    assert output.answer == UNKNOWN_ANSWER

@@ -17,9 +17,9 @@ uv run python scripts/run_flywheel.py --out-dir results/flywheel
 cat results/flywheel/report.md
 ```
 
-1. Baseline run: 8 bad cases, four root causes (`routing_error` 1, `retrieval_miss` 2, `slot_stuck` 3, `prompt_ambiguity` 2).
+1. Baseline run: 13 bad cases, four root causes (`routing_error` 1, `retrieval_miss` 4, `slot_stuck` 6, `prompt_ambiguity` 2).
 2. Report table maps each bad case to evidence + remediation.
-3. Fixed run: 9/9 pass, recurrence 0%.
+3. Fixed run: 15/15 pass, recurrence 0%.
 
 ## 3. Show individual article failures
 
@@ -38,7 +38,12 @@ uv run python -m flywheel "我这个证明能用来办签证吗"
 
 ```bash
 uv run python scripts/calibrate_judge.py
-# exact_agreement 1.0 / within_one_agreement 1.0 on 10 synthetic labeled samples
+# rubric: exact_agreement 1.0 / within_one_agreement 1.0 on 10 synthetic labeled samples
+
+# live LLM judge calibration and rubric comparison (about 3-4 minutes, 4 workers)
+uv run python scripts/calibrate_judge.py --mode llm --out results/live/calibration_llm.json
+uv run python scripts/compare_judges.py --out-dir results/live
+cat results/live/judge_comparison.md
 ```
 
 ## 5. Regression compare

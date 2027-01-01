@@ -6,13 +6,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-from flywheel.judge import judge_rubric  # noqa: E402
+from flywheel.judge import judge_llm, judge_rubric  # noqa: E402
 from flywheel.run_context import TargetOutput  # noqa: E402
 
 
@@ -20,26 +21,42 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Calibrate rubric judge vs labeled samples.")
     parser.add_argument("--fixture", default="data/judge_calibration.json")
     parser.add_argument("--out", default="results/flywheel/calibration.json")
+    parser.add_argument("--mode", choices=("rubric", "llm"), default="rubric")
+    parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
 
     samples = json.loads(Path(args.fixture).read_text(encoding="utf-8"))
-    rows = []
-    exact = within_one = 0
-    for sample in samples:
+    judge_fn = judge_rubric if args.mode == "rubric" else judge_llm
+
+    def score_one(sample: dict):
         output = TargetOutput(
             answer=sample["actual_output"],
             intent=sample["actual_intent"],
             retrieval_context=tuple(sample.get("retrieval_context", ())),
         )
-        result = judge_rubric(
-            output,
-            turns=sample.get("turns", [sample["input"]]),
-            expected_intent=sample["expected_intent"],
-            expected_output=sample["expected_output"],
-            required_facts=sample.get("required_facts", ()),
-            forbidden_facts=sample.get("forbidden_facts", ()),
-            expected_behavior=sample.get("expected_behavior", "answer"),
-        )
+        try:
+            return judge_fn(
+                output,
+                turns=sample.get("turns", [sample["input"]]),
+                expected_intent=sample["expected_intent"],
+                expected_output=sample["expected_output"],
+                required_facts=sample.get("required_facts", ()),
+                forbidden_facts=sample.get("forbidden_facts", ()),
+                expected_behavior=sample.get("expected_behavior", "answer"),
+            )
+        except Exception as exc:  # noqa: BLE001 - record live judge failures explicitly
+            return exc
+
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        results = list(pool.map(score_one, samples))
+
+    rows = []
+    exact = within_one = errors = 0
+    for sample, result in zip(samples, results):
+        if isinstance(result, Exception):
+            errors += 1
+            rows.append({"id": sample["id"], "error": f"{type(result).__name__}: {result}"})
+            continue
         predicted_f = result.faithfulness.score
         predicted_i = result.intent_accuracy.score
         human_f = sample["human_faithfulness"]
@@ -60,10 +77,13 @@ def main() -> int:
         )
 
     total = len(rows)
+    scored = total - errors
     summary = {
+        "mode": args.mode,
         "samples": total,
-        "exact_agreement": round(exact / total, 4) if total else 0.0,
-        "within_one_agreement": round(within_one / total, 4) if total else 0.0,
+        "errors": errors,
+        "exact_agreement": round(exact / scored, 4) if scored else 0.0,
+        "within_one_agreement": round(within_one / scored, 4) if scored else 0.0,
         "note": "Synthetic labeled fixture for POC calibration; 100-sample human annotation is NOT VERIFIED.",
     }
     out_path = Path(args.out)

@@ -8,7 +8,7 @@
 | Config | `src/flywheel/config.py` — env settings, fix flags (`fixed` / `baseline`), Langfuse/OpenCode settings |
 | Domain logic | `router.py` (intent), `slots.py` (slot fill/merge), `tools.py` (deterministic retrieval + alias map), `faults.py` |
 | Evaluation seam | `evals/adapter.py::make_case_for` → `run_target` per turn → `EvaluationCase` |
-| Scenarios | `evals/scenarios.py` — 9 scenarios, IDs S1–S9, requirement IDs FR-01…FR-09 |
+| Scenarios | `evals/scenarios.py` — 15 scenarios, IDs S1–S15, requirement IDs FR-01…FR-14 and FR-16…FR-21 |
 | Deterministic checks | `evals/checks.py` — exact answer + expected tool sequence |
 | Judge | `src/flywheel/judge.py` — rubric mode (offline) and optional live LLM mode (`JUDGE_MODE=llm`) |
 | Attribution | `src/flywheel/attribution.py` — four root causes + evidence + remediation |
@@ -32,9 +32,9 @@
 | Variant / fault | Effect |
 |---|---|
 | `variant=fixed` (default) | All four remediations on: router few-shot rule, latest-kb retrieval + alias + top_k=5, slot write-back, prompt boundaries. |
-| `variant=baseline` | All four article bugs reproduced; 8/9 scenarios fail the judge. |
+| `variant=baseline` | All four article bugs reproduced; 13/15 scenarios fail the judge. |
 | `fault=router_misroute` | Disables router fix only. |
-| `fault=retrieval_miss` | Disables retrieval fix only (stale archive top_k=1, no alias). |
+| `fault=retrieval_miss` | Disables retrieval fix only (stale archive top_k=1, no alias); 5 scenarios regress. |
 | `fault=slot_stuck` | Disables slot write-back only. |
 | `fault=prompt_ambiguity` | Disables prompt boundary only. |
 | `fault=wrong_answer` | Returns a canned wrong answer (negative control). |

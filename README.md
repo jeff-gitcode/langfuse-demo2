@@ -48,7 +48,7 @@ LANGFUSE_TRACING_ENABLED=0 RESULTS_DIR=results/final bash scripts/run_evals.sh
 Show the article's failures and the fixes:
 
 ```bash
-# baseline: 8/9 scenarios fail the judge across four root causes
+# baseline: 13/15 scenarios fail the judge across four root causes
 uv run python scripts/run_flywheel.py --out-dir results/flywheel
 cat results/flywheel/report.md
 
@@ -65,6 +65,8 @@ Live Langfuse verification (requires `.env` with working keys; server running):
 
 ```bash
 uv run python scripts/verify_langfuse.py
+uv run python scripts/calibrate_judge.py --mode llm --out results/live/calibration_llm.json
+uv run python scripts/compare_judges.py --out-dir results/live
 ```
 
 ## Keywords, variants, faults
@@ -86,7 +88,7 @@ uv run python scripts/verify_langfuse.py
 | `src/flywheel/judge.py` / `attribution.py` | LLM-as-Judge (rubric + live) and four-class root-cause attribution |
 | `src/flywheel/observability.py` | Langfuse span/score emission and trace fetch |
 | `src/flywheel/config.py` / `faults.py` / `compare.py` | Settings/fixes, fault registry, regression compare |
-| `evals/` | 9 scenarios (S1–S9), adapter seam, deterministic checks, runner, flywheel |
+| `evals/` | 15 scenarios (S1–S15), adapter seam, deterministic checks, runner, flywheel |
 | `tests/` | Offline unit tests (router, slots, tools, app, judge, attribution, flywheel, compare, config) |
 | `scripts/` | One-command gate, probe, suite export, flywheel report, judge calibration, regression demo, live Langfuse verify |
 | `data/knowledge/`, `data/archive/`, `data/judge_calibration.json` | Synthetic handbook, latest timetable, archived stale timetable, calibration fixture |
@@ -98,18 +100,20 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 
 | Check | Observed result |
 |---|---|
-| `uv run pytest -q` | `81 passed`; exit 0 |
+| `uv run pytest -q` | `100 passed`; exit 0 |
 | `uv run python scripts/probe_target.py` | `target probe: 4/4 checks passed`; exit 0 |
-| `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `== all demo gates passed ==`; suite `9/9` |
-| Flywheel baseline → fixed | baseline `1/9` passed, 8 bad cases (routing 1, retrieval 2, slot 3, prompt 2); fixed `9/9` passed |
+| `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `== all demo gates passed ==`; suite `15/15` |
+| Flywheel baseline → fixed | baseline `2/15` passed, 13 bad cases (routing 1, retrieval 4, slot 6, prompt 2); fixed `15/15` passed |
 | Judge calibration (10 synthetic labeled samples) | exact agreement `1.0`, within-one `1.0` |
-| Compare baseline vs faulted (`retrieval_miss`) | exit 1; `3 scenario(s) regressed` |
+| Compare baseline vs faulted (`retrieval_miss`) | exit 1; `5 scenario(s) regressed` |
 | Compare baseline vs reverted | exit 0; `OK: no regression` |
-| Live Langfuse verify (`scripts/verify_langfuse.py`) | see [`docs/evidence.md`](docs/evidence.md) |
+| Live Langfuse verify (`scripts/verify_langfuse.py`) | 15/15 traces confirmed (4 spans + 3 scores each) |
+| Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3: exact agreement 0.9, 0 errors (prompt v2: 0.33, 1 empty-content error) |
+| Rubric vs live LLM judge (`scripts/compare_judges.py`) | 30/30 runs exact agreement, pass agreement 1.0 |
 
 ## Scope and limits
 
 - Deterministic local POC; synthetic data only. The live LLM judge is optional and not part of the offline gate.
-- Article's production 口径 (100 human-annotated judge samples, 300 real utterances, two-week windows) is **NOT VERIFIED** here; this POC uses 9 synthetic scenarios and 10 synthetic calibration samples.
+- Article's production 口径 (100 human-annotated judge samples, 300 real utterances, two-week windows) is **NOT VERIFIED** here; this POC uses 15 synthetic scenarios and 10 synthetic calibration samples.
 - UI, browser E2E, report, video, and GIF layers are omitted and recorded as not applicable.
 - GitHub Actions workflow is an authored skeleton; hosted execution is **NOT VERIFIED**.
