@@ -137,9 +137,9 @@ The step records:
 #### Bus intent
 
 ```python
-direction = str(slots.get("direction") or "研发园→总部")
+direction = str(slots.get("direction") or "R&D Park→Headquarters")
 date = str(slots.get("date") or "")
-retrieval_query = f"{direction} 班车 通勤车 发车时间 {date}".strip()
+retrieval_query = f"{direction} shuttle commuter departure times {date}".strip()
 ```
 
 | Condition | `retrieve` arguments |
@@ -154,7 +154,7 @@ The baseline path intentionally reproduces a stale-index bug where the archived 
 ```python
 proof_type = str(slots.get("proof_type") or "")
 purpose = str(slots.get("purpose") or "")
-retrieval_query = f"{proof_type} {purpose} 证明 用途 审批 份数 办理 时限 签证 在职 收入"
+retrieval_query = f"{proof_type} {purpose} certificate purpose approval copies processing time visa employment income"
 used_top_k = max(settings.top_k, 5)
 chunks = retrieve(
     retrieval_query,
@@ -188,28 +188,28 @@ The generate step records:
 The default branch is `unknown` with `UNKNOWN_ANSWER`:
 
 ```python
-UNKNOWN_ANSWER = "我可以帮您办理在职/收入证明，或查询班车时刻，请说明需求。"
+UNKNOWN_ANSWER = "I can help with employment/income certificates or shuttle schedules. Please tell me what you need."
 ```
 
 #### Bus generation
 
 For `intent == "bus"`:
 
-- `direction = str(slots.get("direction") or "研发园→总部")`
+- `direction = str(slots.get("direction") or "R&D Park→Headquarters")`
 - `date = str(slots.get("date") or "")`
 - `times = _bus_times(chunks, direction)`
 
 `_bus_times(chunks, direction)` normalizes the direction with `direction.replace("→", " → ")`, sorts chunks so sections containing that normalized direction come first, and searches each `chunk["text"]` with:
 
 ```python
-re.search(r"发车时间[：:]\s*([^\n。]+)", chunk["text"])
+re.search(r"departure times:\s*([^\n.]+)", chunk["text"])
 ```
 
 If a match is found, `_bus_times` returns `match.group(1).strip()`. Otherwise it returns `None`.
 
 | Condition | Branch | Answer |
 | --- | --- | --- |
-| `times` found | `bus_answer` | `f"{direction}班车{day}发车时间：{times}。"`, where `day = date or "工作日"` |
+| `times` found | `bus_answer` | `f"{direction} shuttle {day} departure times: {times}."`, where `day = date or "weekday"` |
 | No `times` | `fallback` | `FALLBACK_ANSWER` |
 
 #### Proof generation
@@ -219,37 +219,37 @@ For `intent == "proof"`, generation uses `proof_type`, `purpose`, `copies`, and 
 | Condition | Branch | Clarification | Answer |
 | --- | --- | --- | --- |
 | `fixes.prompt and is_question and not proof_type` | `clarify_policy` | `True` | `POLICY_QUESTION_ANSWER` |
-| `purpose in OUT_OF_SCOPE_PURPOSES` | `out_of_scope` | `False` | `f"{purpose}用途的证明不在自助办理范围，请转 HR 人工服务台。"` |
+| `purpose in OUT_OF_SCOPE_PURPOSES` | `out_of_scope` | `False` | `f"Certificates for {purpose} are not available through self-service; please contact the HR service desk."` |
 | `not proof_type` and `fixes.prompt` | `clarify_type` | `True` | `ASK_TYPE_ANSWER` |
 | `not proof_type` and not `fixes.prompt` | `auto_submit` | `False` | `AUTO_SUBMIT_ANSWER` |
 | `not purpose` | `ask_purpose` | `True` | `ASK_PURPOSE_ANSWER` |
 | Otherwise | `proof_answer` | `False` | `_proof_answer(str(proof_type), str(purpose), copies if isinstance(copies, int) else None)` |
 
-`OUT_OF_SCOPE_PURPOSES = ("落户", "担保")`.
+`OUT_OF_SCOPE_PURPOSES = ("household registration", "guarantee")`.
 
 `_proof_answer(proof_type, purpose, copies)` uses `count = copies or 1`:
 
-- For `"收入证明"`:
+- For `"income certificate"`:
 
   ```python
-  f"可以开具收入证明（{purpose}用），{count}份；需财务复核，3 个工作日内办结。"
+  f"An income certificate (purpose: {purpose}) can be issued, {count} copies; it requires finance review and is completed within 3 working days."
   ```
 
-- For other proof types, including `"在职证明"`:
+- For other proof types, including `"employment certificate"`:
 
   ```python
-  f"可以开具在职证明（{purpose}用），{count}份；需部门主管审批，1 个工作日内办结。"
+  f"An employment certificate (purpose: {purpose}) can be issued, {count} copies; it requires department manager approval and is completed within 1 working day."
   ```
 
 Relevant constants in `src/flywheel/app.py`:
 
 | Constant | Value |
 | --- | --- |
-| `ASK_PURPOSE_ANSWER` | `"请问用途是什么？（例如签证、贷款、租房）"` |
-| `ASK_TYPE_ANSWER` | `"请问您要开哪种证明（在职证明或收入证明），用途是什么？"` |
-| `POLICY_QUESTION_ANSWER` | `"在职证明和收入证明都可以用于签证；请告诉我需要哪种证明和用途，我再为您发起申请。"` |
-| `AUTO_SUBMIT_ANSWER` | `"已为您提交在职证明申请。"` |
-| `FALLBACK_ANSWER` | `"未找到该线路的班车时刻，请转 HR 人工确认。"` |
+| `ASK_PURPOSE_ANSWER` | `"What is the purpose? (for example: visa, loan, rental)"` |
+| `ASK_TYPE_ANSWER` | `"Which certificate do you need (employment certificate or income certificate), and what is the purpose?"` |
+| `POLICY_QUESTION_ANSWER` | `"Both employment and income certificates can be used for a visa application; tell me which certificate you need and its purpose, and I will start the application."` |
+| `AUTO_SUBMIT_ANSWER` | `"Your employment certificate application has been submitted."` |
+| `FALLBACK_ANSWER` | `"No shuttle times found for that route; please confirm with HR."` |
 
 ## State and output finalization
 
@@ -412,7 +412,7 @@ Without `--json`, it prints only `answer`, `tools_called`, and `run_id`.
 | Area | Baseline behavior in `app.py` | Fixed behavior in `app.py` |
 | --- | --- | --- |
 | Bus retrieval | `top_k=1`, `include_archive=True`, `prefer_archive=True`, `use_alias=False`; stale archived timetable ranks first. | `top_k=settings.top_k`, `include_archive=False`, `prefer_archive=False`, `use_alias=True`. |
-| Proof prompt | Ambiguous `"开个证明"` with no `proof_type` returns `AUTO_SUBMIT_ANSWER` with branch `auto_submit`. | Missing `proof_type` returns `ASK_TYPE_ANSWER` with branch `clarify_type`; policy questions without `proof_type` return `POLICY_QUESTION_ANSWER` with branch `clarify_policy`. |
+| Proof prompt | Ambiguous `"I need a certificate"` with no `proof_type` returns `AUTO_SUBMIT_ANSWER` with branch `auto_submit`. | Missing `proof_type` returns `ASK_TYPE_ANSWER` with branch `clarify_type`; policy questions without `proof_type` return `POLICY_QUESTION_ANSWER` with branch `clarify_policy`. |
 | Router and slots | `classify(..., fix_router=fixes.router)`, `extract_slots(..., fix_slots=fixes.slots)`, and `merge_slots(..., fix_slots=fixes.slots)` delegate behavior to `router.py` and `slots.py`. | Same call pattern with active fix flags supplied by `resolve_fixes`. |
 
 ## Integration with the rest of the codebase

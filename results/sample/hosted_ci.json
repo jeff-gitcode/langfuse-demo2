@@ -198,6 +198,13 @@
       "headSha": "c651fa0875975611e76b0d7efb4a5fdd1c23d19d",
       "status": "completed",
       "url": "https://github.com/jeff-gitcode/langfuse-demo2/actions/runs/53133867976"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 53142076396,
+      "headSha": "89c6bb8b330860578e40f671b6132840665f9ee2",
+      "status": "completed",
+      "url": "https://github.com/jeff-gitcode/langfuse-demo2/actions/runs/53142076396"
     }
   ]
 }

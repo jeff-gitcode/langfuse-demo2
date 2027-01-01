@@ -7,7 +7,7 @@
 - English domain: "employment/income certificate", "R&D Park ↔ Headquarters shuttle", "household registration/guarantee" out-of-scope, "department manager approval / finance review / working days / copies" facts.
 - Judge rubric fixes found during localization: policy-phrase claim normalization (space-stripped) and explicit clarify-expected rule (no `?` → intent 2); rubric calibration back to 1.0 on the 30-sample English fixture.
 - Live evidence refreshed on the English domain: Langfuse traces 16/16; live judge calibration 0.8667 exact / 0.9 within-1 (0 errors; C12/C18/C26/C29 documented); rubric-vs-LLM baseline 87.5% exact / 100% within-1 / 100% pass, fixed 100%; prompt `hr-admin-judge` v2; experiment `fixed-rubric-20270101T124931Z` 16/16 passed; live-LLM regression baseline 16/16, faulted 10/16 (exit 1), reverted 16/16 (exit 0).
-- GitNexus wiki regenerated in English (11 module pages + Other pages + curated index).
+- GitNexus wiki regenerated in English: 10 module pages + overview + curated index under `docs/wiki/` (2 module pages translated from pre-localization pages after the English run failed them).
 
 ## v0.3.0 (2027-01-01)
 

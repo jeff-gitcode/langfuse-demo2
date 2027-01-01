@@ -6,7 +6,7 @@
 |---|---|---|
 | `uv run pytest -q` | 0 | 114 passed |
 | `uv run python scripts/probe_target.py` | 0 | target probe: 4/4 checks passed |
-| `uv run python scripts/check_markdown.py` | 0 | 71 files checked, 3 `docs/pack/` copies skipped, 0 problems |
+| `uv run python scripts/check_markdown.py` | 0 | 58 files checked, 3 `docs/pack/` copies skipped, 0 problems |
 | `uv run python scripts/run_suite.py --variant fixed` | 0 | 16/16 scenarios passed |
 | `uv run python scripts/run_flywheel.py --out-dir results/flywheel` | 0 | baseline 2/16 → fixed 16/16; 14 bad cases across 4 root causes |
 | `uv run python scripts/propose_fix.py --report .../baseline.json` | 0 | fix_proposals.md (14 cases) + 0 new regression candidates |
@@ -23,8 +23,8 @@
 | `uv run python scripts/prepare_regression_demo.py --judge-mode llm --workers 4` | 0 | baseline 16/16, faulted 10/16, reverted 16/16 |
 | `compare_runs.py .../regression-llm/faulted.json` | 1 | 6 scenario(s) regressed |
 | `compare_runs.py .../regression-llm/reverted.json` | 0 | OK: no regression |
-| `gitnexus analyze .` | 0 | 783 nodes / 1,178 edges / 20 clusters / 28 flows |
-| GitHub Actions runs `53133867976`, `53129458947`, `53126872624` | 0 (job success) | `offline` job success on `c651fa0`, `c233280`, `252e41a` (earlier `53125467597` on `185c885`) |
+| `gitnexus analyze .` | 0 | 1,301 nodes / 1,761 edges / 26 clusters / 31 flows (English tree) |
+| GitHub Actions runs `53142076396`, `53133867976`, `53129458947`, `53126872624` | 0 (job success) | `offline` job success on `89c6bb8` (English), `c651fa0`, `c233280`, `252e41a` (earlier `53125467597` on `185c885`) |
 | `LANGFUSE_TRACING_ENABLED=0 RESULTS_DIR=results/final bash scripts/run_evals.sh` | 0 | == all demo gates passed == |
 
 ## Negative controls and failure tests
@@ -43,4 +43,4 @@
 ## NOT VERIFIED
 
 - Real human-annotated calibration (30–100 samples) and real utterance evaluation (300); queue/template and protocol are ready (`docs/calibration.md`).
-- GitNexus single-pass generator wiki index (two-pass merge published all 11 module pages + 13 Other pages with curated index).
+- GitNexus generator index.html (curated index used; 2 of 10 English module pages translated from pre-localization pages after the English wiki run failed them).

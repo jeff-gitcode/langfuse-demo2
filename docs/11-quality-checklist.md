@@ -17,7 +17,7 @@ Status as of 2027-01-01 (observed local runs; details in [evidence.md](evidence.
 - [x] Evidence retention policy recorded; small snapshots committed under `results/sample/`, generated outputs ignored.
 - [x] Prompts adopted (7 files under `prompts/`), pack copies under `docs/pack/`, links validated.
 - [x] Training docs 01–11, framework notes, lessons learned present.
-- [x] GitNexus wiki module pages (11) + Other pages (13) + curated index published under `docs/wiki/`; batch-eval + recurrence tooling implemented + tested.
+- [x] GitNexus wiki regenerated in English (10 module pages + overview + curated index) under `docs/wiki/`; batch-eval + recurrence tooling implemented + tested.
 - [x] Remote + hosted CI verified — `jeff-gitcode/langfuse-demo2`; runs `53125467597`, `53126872624`, `53129458947` success.
 - [ ] Real human calibration / 300 real utterances — **NOT VERIFIED**.
 - [ ] UI/E2E/Allure/video layers — recorded not applicable for this backend POC.

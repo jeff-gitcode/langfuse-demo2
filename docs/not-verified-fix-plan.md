@@ -1,7 +1,7 @@
 # Gap Fix Plan — Remaining NOT VERIFIED Items
 
 - **Date:** 2027-01-01
-- **Method:** `jeff-explore-code-skill` workflow via installed CLI fallbacks: `codegraph status/explore` (index: 45 files / 436 nodes / 912 edges), `gitnexus impact/context/query` (index: 783 nodes / 1,178 edges / 20 clusters / 28 flows), `git blame`, `gh pr list`, plus direct doc/source reads. **NOT VERIFIED at planning time:** `codegraph_explore` MCP tool exposure (see NV-5).
+- **Method:** `jeff-explore-code-skill` workflow via installed CLI fallbacks: `codegraph status/explore` (index: 45 files / 436 nodes / 912 edges), `gitnexus impact/context/query` (index at planning time: 783 nodes / 1,178 edges / 20 clusters / 28 flows; refreshed after English localization: 1,301 / 1,761 / 26 / 31), `git blame`, `gh pr list`, plus direct doc/source reads. **NOT VERIFIED at planning time:** `codegraph_explore` MCP tool exposure (see NV-5).
 - **Inputs:** `docs/10-limits.md`, `docs/evidence.md` §10, `docs/checklist`, `docs/gap-analysis.md`, `docs/calibration.md`.
 - **Goal:** convert each remaining **NOT VERIFIED** claim into either (a) observed evidence, (b) a reclassified verified-empty / not-applicable statement, or (c) an externally blocked item with a concrete intake + acceptance contract.
 

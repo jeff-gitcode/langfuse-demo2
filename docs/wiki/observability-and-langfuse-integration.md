@@ -2,85 +2,74 @@
 
 ## Purpose
 
-The observability and Langfuse integration provides two related capabilities:
+This module provides best-effort Langfuse telemetry for HR agent turns, plus operational scripts for syncing prompts/datasets, running experiments, verifying live traces and scores, and proxying local OpenCode requests.
 
-1. **Runtime trace emission** from the target application into Langfuse through `src/flywheel/observability.py`.
-2. **Operational scripts** for syncing the versioned judge prompt and scenario dataset to Langfuse, running a Langfuse experiment, and verifying live trace/score ingestion:
-   - `scripts/sync_langfuse.py`
-   - `scripts/verify_langfuse.py`
+The core runtime contract is defined in `src/flywheel/observability.py`:
 
-Runtime telemetry is intentionally non-blocking and non-fatal: `src/flywheel/observability.py` is designed so telemetry failures never change the answer contract. The CLI scripts are stricter because they are used to validate that Langfuse is configured and receiving data.
+> Telemetry failures must never change the answer contract.
 
-## Architecture at a Glance
+All public functions in `observability.py` are defensive: if Langfuse is disabled, misconfigured, unavailable, or raises during emission, they return `None` or `False` instead of propagating exceptions into the answer path.
+
+The operational scripts are stricter: `scripts/sync_langfuse.py`, `scripts/verify_langfuse.py`, and `scripts/opencode_proxy.py` are developer tools and return non-zero exit codes when their required configuration or verification checks fail.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  RT["flywheel.app.run_target"] --> OT["observability.emit_turn"]
-  OT --> GC["observability._get_client"]
-  GC --> GS["config.get_settings / _flag"]
-  GC --> LF["Langfuse SDK"]
-  VER["scripts/verify_langfuse.py"] --> CS["observability.create_scores"]
-  CS --> GC
-  VER --> API["GET /api/public/traces/{trace_id}"]
-  SYNC["scripts/sync_langfuse.py"] --> OPS["push_prompt / push_dataset / run_experiment"]
-  OPS -->|"via _client()"| LF
+  Settings["get_settings / _flag"] --> Client["_get_client (cached)"]
+  RunTarget["run_target"] --> Emit["emit_turn"]
+  Emit --> Client
+  Client --> LF["Langfuse traces + scores"]
+  Verify["verify_langfuse.main"] --> Scores["create_scores"]
+  Scores --> Client
+  Verify --> API["REST trace read"]
+  API --> LF
+  Sync["sync_langfuse.main"] --> SyncOps["push_prompt / push_dataset / run_experiment"]
+  SyncOps --> LF
 ```
 
-## Configuration and Client Lifecycle
+`scripts/opencode_proxy.py` is not shown in the diagram because it has no direct calls into `observability.py`; it is a local upstream compatibility proxy.
 
-Runtime tracing is controlled by settings from `flywheel.config.get_settings`:
+## Runtime observability API
+
+Source: `src/flywheel/observability.py`
+
+### Client lifecycle
+
+#### `_get_client() -> Any | None`
+
+Cached with `@lru_cache(maxsize=1)`. It calls `get_settings()` from `src/flywheel/config.py`, which resolves feature flags through `_flag`.
+
+A Langfuse client is created only when all of the following are truthy:
 
 - `settings.trace_enabled`
 - `settings.langfuse_public_key`
 - `settings.langfuse_secret_key`
-- `settings.langfuse_base_url`
 
-`get_settings` resolves feature flags through `_flag` in `flywheel.config`. Both CLI scripts call `clear_settings_cache()` before reading settings so environment changes are picked up.
-
-Both scripts also set:
+When configured, it lazily imports `Langfuse` from `langfuse` and constructs:
 
 ```python
-os.environ["LANGFUSE_TRACING_ENABLED"] = "1"
+Langfuse(
+    public_key=settings.langfuse_public_key,
+    secret_key=settings.langfuse_secret_key,
+    base_url=settings.langfuse_base_url,
+    tracing_enabled=True,
+)
 ```
 
-before importing project modules, and insert `ROOT` and `ROOT / "src"` into `sys.path` so `flywheel` and `evals` can be imported directly.
+Any import or construction failure is swallowed and `_get_client()` returns `None`.
 
-### Runtime client: `observability._get_client`
+#### `reset_client() -> None`
 
-`src/flywheel/observability.py` uses a lazily constructed, cached Langfuse client:
+Clears the `_get_client` cache via `_get_client.cache_clear()`. Use this after changing settings in a long-lived process.
 
-```python
-@lru_cache(maxsize=1)
-def _get_client() -> Any | None:
-```
+#### `tracing_configured() -> bool`
 
-Behavior:
+Returns `_get_client() is not None`.
 
-- Returns `None` unless `settings.trace_enabled`, `settings.langfuse_public_key`, and `settings.langfuse_secret_key` are all truthy.
-- Lazily imports `from langfuse import Langfuse`.
-- Constructs `Langfuse(public_key=..., secret_key=..., base_url=..., tracing_enabled=True)`.
-- Catches all initialization exceptions and returns `None`, because telemetry is optional.
+### Trace emission
 
-Related helpers:
-
-- `reset_client()` clears the `_get_client` cache. `scripts/verify_langfuse.py` calls this after `clear_settings_cache()`.
-- `tracing_configured()` returns `_get_client() is not None`.
-- `flush()` calls `client.flush()` if a client exists and swallows exceptions.
-
-### Script client: `sync_langfuse._client`
-
-`scripts/sync_langfuse.py` has its own `_client()` function. Unlike `observability._get_client()`, it fails fast:
-
-```python
-if not settings.langfuse_public_key or not settings.langfuse_secret_key:
-    raise RuntimeError("LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY are required")
-```
-
-It returns a `Langfuse` client configured with `tracing_enabled=True`.
-
-## Runtime Trace Emission
-
-`flywheel.app.run_target` calls `observability.emit_turn`.
+#### `emit_turn(...) -> str | None`
 
 Signature:
 
@@ -95,46 +84,59 @@ def emit_turn(
 ) -> str | None:
 ```
 
-`emit_turn` emits one Langfuse trace per target turn:
+`run_target` in `src/flywheel/app.py` calls `emit_turn` during a turn. If `_get_client()` returns `None`, `emit_turn` returns `None` immediately.
 
-1. Gets the cached client via `_get_client()`. If `None`, returns `None`.
-2. Uses `langfuse.propagate_attributes` with:
-   - `session_id=session_id`
-   - `trace_name="hr-agent-turn"`
-   - `metadata=metadata or {}`
-3. Starts a root span with `client.start_as_current_observation`:
-   - `name="hr-agent-turn"`
-   - `as_type="span"`
-   - `input={"question": query}`
-   - `metadata=metadata or {}`
-4. For each `TraceStep` in `steps`, emits a child span:
-   - `name=step.name`
-   - `as_type="span"`
-   - `input=step.input`
-   - `output=step.output`
-   - `metadata=step.metadata or None`
-5. Updates the root span output with:
-   - `answer`
-   - `intent`
-   - `slots` as `dict(output.slots)`
-6. Returns `str(client.get_current_trace_id())` if available, otherwise `None`.
-
-All Langfuse exceptions inside `emit_turn` are caught and return `None`. This is the core guarantee that telemetry cannot alter the target answer contract.
-
-`scripts/verify_langfuse.py` expects child observations named `route`, `slots`, `retrieve`, and `generate` when checking a live trace.
-
-## Scores and Trace Reads
-
-### `create_scores`
+When tracing is configured, `emit_turn` imports `propagate_attributes` from `langfuse` and creates a root observation:
 
 ```python
-def create_scores(trace_id: str, scores: dict[str, tuple[float, str]]) -> bool:
+with propagate_attributes(
+    session_id=session_id,
+    trace_name="hr-agent-turn",
+    metadata=metadata or {},
+), client.start_as_current_observation(
+    name="hr-agent-turn",
+    as_type="span",
+    input={"question": query},
+    metadata=metadata or {},
+) as root:
 ```
 
-`create_scores` writes numeric scores to Langfuse:
+For each `TraceStep` in `steps`, it emits a nested child span:
 
-- Calls `_get_client()`; returns `False` if no client is configured.
-- For each `name, (value, comment)` in `scores`, calls:
+```python
+with client.start_as_current_observation(
+    name=step.name,
+    as_type="span",
+    input=step.input,
+    output=step.output,
+    metadata=step.metadata or None,
+):
+    pass
+```
+
+The root span is then updated with the final answer contract fields:
+
+```python
+root.update(
+    output={
+        "answer": output.answer,
+        "intent": output.intent,
+        "slots": dict(output.slots),
+    }
+)
+```
+
+Finally, it returns `str(client.get_current_trace_id())` if a trace ID is available, otherwise `None`.
+
+Any exception during trace construction is caught and returns `None`, preserving the answer contract.
+
+### Scores, flushing, and trace reads
+
+#### `create_scores(trace_id: str, scores: dict[str, tuple[float, str]]) -> bool`
+
+Writes numeric scores to Langfuse and flushes the client.
+
+For each `name, (value, comment)` pair:
 
 ```python
 client.create_score(
@@ -146,29 +148,49 @@ client.create_score(
 )
 ```
 
-- Calls `client.flush()`.
-- Returns `True` on success, `False` on any exception.
+Then calls `client.flush()` and returns `True`. If the client is unavailable or any SDK call fails, returns `False`.
 
-`scripts/verify_langfuse.py` uses this with scores named `faithfulness`, `intent_accuracy`, and `pass`.
+Typical score names used by the verification and experiment scripts are:
 
-### `fetch_trace`
+- `faithfulness`
+- `intent_accuracy`
+- `pass`
+
+#### `flush() -> None`
+
+Calls `client.flush()` if a client exists. Exceptions are swallowed.
+
+#### `fetch_trace(trace_id: str) -> dict[str, Any] | None`
+
+Fetches a trace through the SDK:
 
 ```python
-def fetch_trace(trace_id: str) -> dict[str, Any] | None:
+trace = client.api.trace.get(trace_id)
+return trace.model_dump() if hasattr(trace, "model_dump") else dict(trace)
 ```
 
-`fetch_trace` reads a trace through the Langfuse SDK:
+Returns `None` if the client is unavailable or the fetch fails.
 
-- Calls `_get_client()`; returns `None` if no client is configured.
-- Calls `client.api.trace.get(trace_id)`.
-- Returns `trace.model_dump()` if available, otherwise `dict(trace)`.
-- Returns `None` on any exception.
+`scripts/verify_langfuse.py` does not use this helper; it uses its own `_fetch_trace` REST helper so it can retry until async ingestion makes the trace visible and capture the HTTP status.
 
-`scripts/verify_langfuse.py` does not use `observability.fetch_trace`; it uses its own `_fetch_trace()` helper to poll the public REST API because Langfuse ingestion is asynchronous.
+## Configuration
 
-## Langfuse Sync and Experiment Workflow
+Runtime tracing depends on settings from `src/flywheel/config.py`:
 
-`scripts/sync_langfuse.py` pushes the versioned judge prompt and scenario dataset to Langfuse, then optionally runs an experiment.
+- `settings.trace_enabled`
+- `settings.langfuse_public_key`
+- `settings.langfuse_secret_key`
+- `settings.langfuse_base_url`
+
+The operational scripts set `os.environ["LANGFUSE_TRACING_ENABLED"] = "1"` before importing `flywheel` modules and insert both the repository root and `src` onto `sys.path`.
+
+`scripts/sync_langfuse.py` and `scripts/verify_langfuse.py` call `clear_settings_cache()` before reading settings. `scripts/verify_langfuse.py` also calls `reset_client()` to ensure the cached Langfuse client is rebuilt after the settings cache is cleared.
+
+## Langfuse sync and experiment workflow
+
+Source: `scripts/sync_langfuse.py`
+
+This script pushes the versioned judge prompt and scenario dataset to Langfuse, then optionally runs an experiment.
 
 Constants:
 
@@ -177,24 +199,30 @@ DATASET_NAME = "hr-admin-flywheel"
 PROMPT_NAME = "hr-admin-judge"
 ```
 
-### `push_prompt`
+### `_client() -> Langfuse`
+
+Reads settings via `get_settings()` and requires `langfuse_public_key` and `langfuse_secret_key`. Unlike `observability._get_client()`, this helper raises `RuntimeError("LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY are required")` when credentials are missing. It constructs a `Langfuse` client with `tracing_enabled=True`.
+
+### `push_prompt(client: Langfuse) -> dict`
+
+Creates the `hr-admin-judge` prompt using `JUDGE_PROMPT` and `JUDGE_PROMPT_VERSION` from `flywheel.judge`.
+
+Prompt configuration:
 
 ```python
-def push_prompt(client: Langfuse) -> dict:
+{
+    "prompt_version": JUDGE_PROMPT_VERSION,
+    "dimensions": ["faithfulness", "intent_accuracy"],
+    "scale": "1-5",
+    "judge_mode": "llm",
+}
 ```
 
-Creates the judge prompt with `client.create_prompt`:
+It labels the prompt `production` and uses the commit message:
 
-- `name=PROMPT_NAME`
-- `prompt=JUDGE_PROMPT`
-- `labels=["production"]`
-- `type="text"`
-- `config`:
-  - `prompt_version`: `JUDGE_PROMPT_VERSION`
-  - `dimensions`: `["faithfulness", "intent_accuracy"]`
-  - `scale`: `"1-5"`
-  - `judge_mode`: `"llm"`
-- `commit_message="v3: routed intent + explicit anchors + reference-aware scaling"`
+```text
+v3: routed intent + explicit anchors + reference-aware scaling
+```
 
 Returns:
 
@@ -202,230 +230,287 @@ Returns:
 {"name": prompt.name, "version": prompt.version, "labels": ["production"]}
 ```
 
-### `push_dataset`
+### `push_dataset(client: Langfuse, scenarios) -> int`
+
+Creates dataset `hr-admin-flywheel` with metadata:
 
 ```python
-def push_dataset(client: Langfuse, scenarios) -> int:
+{"source": "wechat article", "scenario_count": len(scenarios)}
 ```
 
-Creates the dataset and one dataset item per scenario from `evals.scenarios.all_scenarios()`.
+For each scenario from `evals.scenarios.all_scenarios()`, it calls `client.create_dataset_item` with:
 
-Dataset creation:
-
-- `name=DATASET_NAME`
-- `description="Synthetic HR admin assistant scenarios from the data flywheel article"`
-- `metadata={"source": "wechat article", "scenario_count": len(scenarios)}`
-
-Each `client.create_dataset_item` call uses:
-
-- `dataset_name=DATASET_NAME`
 - `id=scenario.id`
 - `input={"turns": list(scenario.turns), "expected_intent": scenario.expected_intent}`
 - `expected_output=scenario.expected_output`
-- `metadata`:
+- metadata containing:
   - `scenario_id`
   - `expected_behavior`
   - `required_facts`
   - `forbidden_facts`
   - `requirement_ids`
 
-Finally calls `client.get_dataset(DATASET_NAME)` and returns `len(dataset.items)`.
+It then calls `client.get_dataset(DATASET_NAME)` and returns `len(dataset.items)`.
 
-### `run_experiment`
+### `run_experiment(client: Langfuse) -> dict`
 
-```python
-def run_experiment(client: Langfuse) -> dict:
-```
+Loads `client.get_dataset(DATASET_NAME)` and defines two callbacks.
 
-Runs the fixed target variant against the Langfuse dataset and evaluates it with the offline rubric judge.
+#### `task(*, item, **kwargs)`
 
-The nested `task(*, item, **kwargs)`:
+Resolves the scenario from `item.metadata["scenario_id"]` using `by_id` from `evals.scenarios`. It supports `item` as either a `dict` or an object with `.input` / `.metadata` attributes, but the scenario replay itself is driven by `scenario.turns`.
 
-- Accepts either dict-like or object-like Langfuse dataset items by checking `item.get(...)` versus `item.input` / `item.metadata`.
-- Resolves the scenario with `by_id(meta["scenario_id"])` from `evals.scenarios`.
-- Creates `SessionState(session_id=f"dataset-{scenario.id}")`.
-- Iterates over `scenario.turns`, calling:
+It creates:
 
 ```python
-run_target(turn, variant="fixed", session=session)
+session = SessionState(session_id=f"dataset-{scenario.id}")
 ```
 
-- Returns a dict containing:
-  - `scenario_id`
-  - `answer`
-  - `intent`
-  - `slots`
-  - `retrieval_context`
+Then replays every turn sequentially:
 
-The nested `evaluator(*, input, output, expected_output=None, metadata=None, **kwargs)`:
+```python
+for turn in scenario.turns:
+    output = run_target(turn, variant="fixed", session=session)
+```
 
-- Resolves the scenario with `by_id(output["scenario_id"])`.
-- Reconstructs a `TargetOutput` with `answer`, `intent`, and `retrieval_context`.
-- Calls `judge_rubric` with scenario fields:
-  - `turns`
-  - `expected_intent`
-  - `expected_output`
-  - `required_facts`
-  - `forbidden_facts`
-  - `expected_behavior`
-- Returns three `langfuse.experiment.Evaluation` objects:
-  - `faithfulness`: `result.faithfulness.score`, comment `result.faithfulness.reason`
-  - `intent_accuracy`: `result.intent_accuracy.score`, comment `result.intent_accuracy.reason`
-  - `pass`: `1` if `result.passed` else `0`, comment `"rubric pass flag"`
+It returns a dictionary containing:
+
+- `scenario_id`
+- `answer`
+- `intent`
+- `slots`
+- `retrieval_context`
+
+#### `evaluator(*, input, output, expected_output=None, metadata=None, **kwargs)`
+
+Resolves the scenario with `by_id(output["scenario_id"])`, constructs a `TargetOutput` with `answer`, `intent`, and `retrieval_context`, and calls `judge_rubric` from `flywheel.judge`.
+
+It returns three `Evaluation` objects from `langfuse.experiment`:
+
+- `faithfulness`: `result.faithfulness.score` with `result.faithfulness.reason`
+- `intent_accuracy`: `result.intent_accuracy.score` with `result.intent_accuracy.reason`
+- `pass`: `1` if `result.passed` else `0`, comment `"rubric pass flag"`
 
 All evaluations use `data_type="NUMERIC"`.
 
-The experiment is started with:
-
-```python
-client.run_experiment(
-    name=DATASET_NAME,
-    run_name=run_name,
-    description="Fixed variant evaluated on the Langfuse dataset with the offline rubric judge",
-    data=dataset.items,
-    task=task,
-    evaluators=[evaluator],
-    metadata={"variant": "fixed", "judge": "rubric", "prompt_version": JUDGE_PROMPT_VERSION},
-)
-```
-
-`run_name` has the form:
+The experiment run name is:
 
 ```python
 f"fixed-rubric-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
 ```
 
-`run_experiment` collects scalar result attributes when present (`experiment_id`, `run_id`, `success`, `total_items`). If `result.item_results` exists, it also reports `item_results` and `items_passed`, where `items_passed` counts item evaluations named `pass` with value `1.0`.
-
-### `sync_langfuse.main`
-
-CLI options:
-
-- `--out`, default `results/live/langfuse_sync.json`
-- `--skip-experiment`
-
-Execution flow:
-
-1. `clear_settings_cache()`
-2. `client = _client()`
-3. `scenarios = all_scenarios()`
-4. `prompt_info = push_prompt(client)`
-5. `item_count = push_dataset(client, scenarios)`
-6. `experiment_info = {} if args.skip_experiment else run_experiment(client)`
-7. `client.flush()`
-8. Write and print JSON payload with `prompt`, `dataset`, `experiment`, and `scenario_count`.
-
-Exit code is `0` when:
+`client.run_experiment` is called with metadata:
 
 ```python
-item_count == len(scenarios) and (
-    args.skip_experiment or experiment_info.get("items_passed") == len(scenarios)
-)
+{"variant": "fixed", "judge": "rubric", "prompt_version": JUDGE_PROMPT_VERSION}
 ```
 
-Otherwise it returns `1`.
+The returned summary includes `run_name`, plus `experiment_id`, `run_id`, `success`, and `total_items` when present on the SDK result. If `item_results` is present, it also reports `item_results` and `items_passed`, where `items_passed` counts item evaluations named `pass` with value `1.0`.
 
-## Live Langfuse Verification Workflow
+### `main() -> int`
 
-`scripts/verify_langfuse.py` emits real traces, writes judge scores, and confirms the trace is visible through the Langfuse public API.
+CLI:
 
-CLI options:
+```bash
+python scripts/sync_langfuse.py [--out results/live/langfuse_sync.json] [--skip-experiment]
+```
 
-- `--scenarios`, optional list of scenario IDs; defaults to all scenarios
-- `--out`, default `results/live/langfuse_verify.json`
+Execution order:
 
-### `_fetch_trace`
+1. `clear_settings_cache()`
+2. `_client()`
+3. `all_scenarios()`
+4. `push_prompt(client)`
+5. `push_dataset(client, scenarios)`
+6. `run_experiment(client)` unless `--skip-experiment`
+7. `client.flush()`
+8. Write JSON payload to `--out` and print it
+
+Exit status is `0` only when `item_count == len(scenarios)` and either `--skip-experiment` is set or `experiment_info.get("items_passed") == len(scenarios)`.
+
+## Live Langfuse verification workflow
+
+Source: `scripts/verify_langfuse.py`
+
+This script emits real traces, attaches judge scores, and confirms the traces through the Langfuse REST API.
+
+CLI:
+
+```bash
+python scripts/verify_langfuse.py [--scenarios ID ...] [--out results/live/langfuse_verify.json]
+```
+
+### `_fetch_trace(...) -> tuple[int, dict | None]`
+
+Signature:
 
 ```python
 def _fetch_trace(
-    base_url: str, public_key: str, secret_key: str, trace_id: str, *, attempts: int = 8
+    base_url: str,
+    public_key: str,
+    secret_key: str,
+    trace_id: str,
+    *,
+    attempts: int = 8
 ) -> tuple[int, dict | None]:
 ```
 
-Because Langfuse ingestion is asynchronous, `_fetch_trace` retries the read:
+Langfuse ingestion is asynchronous, so this helper retries `GET {base_url}/api/public/traces/{trace_id}` up to `attempts` times with a 2-second sleep between failures. It uses HTTP Basic auth built from `public_key:secret_key`.
 
-- Builds a Basic auth token from `public_key:secret_key`.
-- Requests:
+On success it returns `(response.status, json_payload)`. On repeated failure it returns `(0, {"error": ..., "attempt": ...})` from the last attempt.
 
-```python
-f"{base_url.rstrip('/')}/api/public/traces/{trace_id}"
-```
+### `main() -> int`
 
-- Uses `urllib.request.urlopen(request, timeout=20)`.
-- On success returns `(response.status, json.loads(...))`.
-- On exception records `{"error": str(exc), "attempt": attempt + 1}` and sleeps `2` seconds.
-- Defaults to `attempts=8`.
-
-### `verify_langfuse.main`
-
-Execution flow:
+Execution order:
 
 1. `clear_settings_cache()`
 2. `reset_client()`
 3. `settings = get_settings()`
-4. Fails with return code `1` if `settings.trace_enabled`, `settings.langfuse_public_key`, or `settings.langfuse_secret_key` is missing:
+4. Fail with exit code `1` if `trace_enabled`, `langfuse_public_key`, or `langfuse_secret_key` is missing
+5. Select scenarios using `by_id` for `--scenarios`, otherwise `all_scenarios()`
+6. For each scenario:
+   - `case, output = make_case_for(scenario, variant="fixed")` from `evals.adapter`
+   - `judge = judge_rubric(output, ...)`
+   - `trace_id = output.trace_id`
+   - If `trace_id` exists, call `create_scores` with:
+     - `faithfulness`
+     - `intent_accuracy`
+     - `pass`
+   - Fetch the trace with `_fetch_trace`
+   - Extract observation names from `payload.get("observations", [])`
+   - Compute `steps_seen` from `("route", "slots", "retrieve", "generate")`
+   - Mark the scenario `ok` only when:
+     - `trace_id` is truthy
+     - `status == 200`
+     - `scores_ok` is `True`
+     - `len(steps_seen) == 4`
+7. Write a JSON report containing `base_url`, per-scenario `rows`, and `summary.total` / `summary.failed`
+8. Return `0` if `failures == 0`, otherwise `1`
+
+The verification checks that the four expected step spans were observed: `route`, `slots`, `retrieve`, and `generate`.
+
+## OpenCode proxy
+
+Source: `scripts/opencode_proxy.py`
+
+This is a local HTTP proxy for GitNexus wiki against OpenCode Go. It has no direct calls into `observability.py`, but it is included in the Langfuse tooling environment.
+
+CLI:
+
+```bash
+python scripts/opencode_proxy.py [--port 8787]
+```
+
+It listens on `127.0.0.1` using `ThreadingHTTPServer` and `ProxyHandler`.
+
+### `_load_env() -> dict[str, str]`
+
+Reads `ROOT / ".env"` for non-comment lines containing `=`, then overrides values from `os.environ` for:
+
+- `OPENCODE_BASE_URL`
+- `OPENCODE_API_KEY`
+- `OPENCODE_MODEL`
+- `OPENCODE_SESSION_ID`
+
+`OPENCODE_MODEL` is loaded but not referenced by `ProxyHandler`.
+
+### `ProxyHandler`
+
+`ProxyHandler.env` is populated in `main()`. `log_message` is overridden to suppress request logging.
+
+#### `_forward(payload: bytes) -> tuple[int, bytes, dict]`
+
+Builds an upstream POST request:
+
+- Base URL: `self.env["OPENCODE_BASE_URL"].rstrip("/")`
+- Path: `self.path[3:]` if it starts with `/v1`, otherwise `self.path`
+- Timeout: `600`
+
+It copies incoming headers except:
+
+- `host`
+- `content-length`
+- `connection`
+- `accept-encoding`
+- `authorization`
+
+It then injects:
+
+```python
+x-opencode-session: self.env.get("OPENCODE_SESSION_ID", "langfuse-demo2")
+Authorization: Bearer {self.env["OPENCODE_API_KEY"]}
+```
+
+#### `_reply(status, body, content_type="application/json") -> None`
+
+Sends the HTTP status, `Content-Type`, `Content-Length`, and body bytes.
+
+#### `do_POST() -> None`
+
+Reads the request body and attempts `json.loads`.
+
+For non-streaming requests, it forwards the original body with `_forward(body)` and returns the upstream status, body, and `Content-Type` defaulting to `application/json`.
+
+For streaming requests (`payload.get("stream")` is truthy), it converts the request to a non-streaming upstream call because reasoning models return empty streaming chunks:
+
+```python
+payload["stream"] = False
+payload["max_tokens"] = max(int(payload.get("max_tokens") or 0), 6000)
+```
+
+It retries up to 3 times until `parsed["choices"][0]["message"].get("content")` has non-whitespace content. If all attempts return empty content, it replies `502` with `b"empty content from upstream"`.
+
+On success, it synthesizes an SSE response with:
+
+1. A `chat.completion.chunk` containing the content delta
+2. A final `chat.completion.chunk` with `finish_reason: "stop"`
+3. `data: [DONE]`
+
+The response uses `Content-Type: text/event-stream`.
+
+All unexpected exceptions in `do_POST` are converted to `502` responses containing `f"{type(exc).__name__}: {exc}"`.
+
+### `main() -> int`
+
+Requires `OPENCODE_BASE_URL` and `OPENCODE_API_KEY`. If either is missing, prints:
 
 ```text
-FAIL: Langfuse tracing is not configured (LANGFUSE_* keys missing)
+missing env: [...] (check .env)
 ```
 
-5. Resolves scenarios using `by_id(sid)` for `--scenarios`, or `all_scenarios()` by default.
-6. For each scenario:
-   - Calls `make_case_for(scenario, variant="fixed")` from `evals.adapter` and uses the returned `output`.
-   - Calls `judge_rubric(output, ...)` with the scenario fields.
-   - Reads `trace_id = output.trace_id`.
-   - If `trace_id` exists, calls `create_scores` with:
-     - `faithfulness`: `(judge.faithfulness.score, judge.faithfulness.reason)`
-     - `intent_accuracy`: `(judge.intent_accuracy.score, judge.intent_accuracy.reason)`
-     - `pass`: `(1.0 if judge.passed else 0.0, "judge pass flag")`
-   - Calls `_fetch_trace(...)` if `trace_id` exists.
-   - Extracts observation names from `payload.get("observations", [])` and computes:
+and returns `1`. Otherwise it assigns `ProxyHandler.env = env` and serves forever.
 
-```python
-steps_seen = [
-    name for name in ("route", "slots", "retrieve", "generate")
-    if name in names
-]
-```
+## Connection to the rest of the codebase
 
-   - Marks the scenario `ok` only when:
+- `src/flywheel/app.py` → `emit_turn`: runtime turns emit Langfuse traces through `observability.py`.
+- `observability.py` → `get_settings` → `_flag`: tracing is gated by settings and feature flags.
+- `src/flywheel/run_context.py`: provides `TraceStep` and `TargetOutput`, which define the step span fields and final answer fields emitted by `emit_turn`.
+- `src/flywheel/judge.py`: provides `JUDGE_PROMPT`, `JUDGE_PROMPT_VERSION`, and `judge_rubric`, used by both sync experiments and live verification.
+- `evals/scenarios.py`: provides `all_scenarios` and `by_id`, used to push datasets and replay scenarios.
+- `evals/adapter.py`: provides `make_case_for`, used by `verify_langfuse.py` to generate a real target output and trace ID.
+- `scripts/sync_langfuse.py` → `run_target`: experiment tasks replay scenario turns through the fixed target variant.
+- `scripts/verify_langfuse.py` → `create_scores`: attaches rubric scores to emitted traces and confirms them through the Langfuse REST API.
 
-```python
-bool(trace_id) and status == 200 and scores_ok and len(steps_seen) == 4
-```
+## Failure behavior
 
-7. Writes JSON containing `base_url`, per-scenario `rows`, and `summary` with `total` and `failed`.
-
-Each row includes:
-
-- `scenario`
-- `trace_id`
-- `trace_api_status`
-- `steps_seen`
-- `scores_ok`
-- `judge`: `judge.as_dict()`
-- `ok`
-
-Exit code is `0` if `failures == 0`, otherwise `1`.
-
-## Connection to the Rest of the Codebase
-
-| Component | Relationship |
+| Component | Failure behavior |
 | --- | --- |
-| `flywheel.app.run_target` | Calls `observability.emit_turn` for each target turn. |
-| `flywheel.config.get_settings` / `clear_settings_cache` / `_flag` | Supplies tracing flags and Langfuse credentials; `_flag` is part of the settings resolution path. |
-| `flywheel.run_context` | Provides `TraceStep`, `TargetOutput`, and `SessionState` used by trace emission and experiment tasks. |
-| `flywheel.judge` | Provides `JUDGE_PROMPT`, `JUDGE_PROMPT_VERSION`, and `judge_rubric` for prompt sync and scoring. |
-| `evals.scenarios` | Provides `all_scenarios()` and `by_id()` for dataset sync, experiment tasks/evaluators, and verification. |
-| `evals.adapter.make_case_for` | Used by `verify_langfuse.py` to produce the `output` whose `trace_id` is verified. |
-| `langfuse.experiment.Evaluation` | Used by `run_experiment` to return numeric judge evaluations to Langfuse. |
+| `_get_client` | Returns `None` when disabled, missing credentials, or SDK import/construction fails |
+| `emit_turn` | Returns `None`; never raises into `run_target` |
+| `flush` | Swallows SDK exceptions |
+| `create_scores` | Returns `False` on unavailable client or SDK failure |
+| `fetch_trace` | Returns `None` on unavailable client or SDK failure |
+| `tracing_configured` | Returns `False` when `_get_client()` is `None` |
+| `sync_langfuse._client` | Raises `RuntimeError` when Langfuse keys are missing |
+| `sync_langfuse.main` | Returns `1` if dataset item count mismatches or not all scenarios pass, unless `--skip-experiment` |
+| `verify_langfuse.main` | Returns `1` if tracing is not configured or any scenario fails trace/score verification |
+| `opencode_proxy.main` | Returns `1` if `OPENCODE_BASE_URL` or `OPENCODE_API_KEY` is missing |
+| `ProxyHandler.do_POST` | Returns `502` on upstream, parsing, or empty-content failures |
 
-## Operational Notes
+## Contributor notes
 
-- Runtime tracing is optional. If Langfuse is disabled, misconfigured, or unavailable, `emit_turn` returns `None`, `create_scores` returns `False`, `fetch_trace` returns `None`, and `flush` returns without raising.
-- The CLI scripts are validation-oriented and fail when Langfuse credentials or traces are missing.
-- `sync_langfuse.py` uses its own `_client()` and calls `client.flush()` after syncing and running the experiment.
-- `verify_langfuse.py` calls both `clear_settings_cache()` and `reset_client()` to avoid stale settings or cached Langfuse clients.
-- Langfuse ingestion is asynchronous; `_fetch_trace` retries up to 8 times with a 2-second delay.
-- Verification requires all four expected step observations: `route`, `slots`, `retrieve`, and `generate`.
-- When changing judge scores or prompt metadata, update both `run_experiment` in `scripts/sync_langfuse.py` and the score dictionary in `scripts/verify_langfuse.py` so experiment evaluations and live verification stay aligned.
+- Preserve the broad exception handling in `src/flywheel/observability.py`; telemetry must not alter the answer contract.
+- When changing settings in a running process, call `clear_settings_cache()` and `reset_client()` before expecting a new Langfuse client.
+- `emit_turn` emits child spans from the `steps` tuple. `verify_langfuse.py` expects the observation names `route`, `slots`, `retrieve`, and `generate`.
+- `create_scores` always writes `data_type="NUMERIC"` with a comment. Keep score names aligned with `verify_langfuse.py` and the `evaluator` in `sync_langfuse.py`.
+- `sync_langfuse.run_experiment` uses the offline `judge_rubric`, even though `push_prompt` publishes the versioned `hr-admin-judge` prompt to Langfuse.

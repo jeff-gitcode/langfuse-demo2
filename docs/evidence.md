@@ -13,7 +13,7 @@ Observed (exit 0):
 ```text
 114 passed in 13.02s
 target probe: 4/4 checks passed
-markdown check: 71 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
+markdown check: 58 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
 { "variant": "fixed", "summary": { "total": 16, "passed": 16, "failed": 0 } }
 == data flywheel: baseline -> fixed ==
 baseline: 2/16 passed, 14 failed, pass_rate 0.125, avg intent_accuracy 2.31,
@@ -122,6 +122,7 @@ Observed (exit 0, English rerun): prompt `hr-admin-judge` **v2** (`production`, 
 - **Run `53126872624`** on commit `252e41a251b146b69b940f8b25f9d93ed38c82e4` (live-LLM regression + judge rules + 30-sample calibration code batch) — conclusion **success**, job `offline` 12s (same steps, 112 tests). URL: `https://github.com/jeff-gitcode/langfuse-demo2/actions/runs/53126872624`.
 - **Run `53129458947`** on commit `c233280f7d9b9d046d660ebb2730321f5e42f526` (wiki pages + inline-code checker fix) — conclusion **success**. URL: `https://github.com/jeff-gitcode/langfuse-demo2/actions/runs/53129458947`.
 - **Run `53133867976`** on commit `c651fa0875975611e76b0d7efb4a5fdd1c23d19d` (batch-eval + recurrence tools + proxy + full wiki module pages, 114 tests) — conclusion **success**. URL: `https://github.com/jeff-gitcode/langfuse-demo2/actions/runs/53133867976`.
+- **Run `53142076396`** on commit `89c6bb8b330860578e40f671b6132840665f9ee2` (English localization, 114 tests) — conclusion **success**. URL: `https://github.com/jeff-gitcode/langfuse-demo2/actions/runs/53142076396`.
 - Snapshot: `results/sample/hosted_ci.json`. Docs-only commits are filtered out by the workflow `push.paths`.
 
 ## 7. Live-LLM regression compare (opt-in)
@@ -140,13 +141,14 @@ Compare: `baseline vs faulted` → exit 1, 6 scenario(s) regressed (S1, S2, S6, 
 
 ## 8. GitNexus index and wiki attempt
 
-- `gitnexus analyze .` → exit 0, 69.2s: **1,301 nodes, 1,761 edges, 26 clusters, 31 flows**; `gitnexus status` → up-to-date, indexed commit `185c885`.
+- `gitnexus analyze .` (after English localization) → 101.5s: **1,301 nodes, 1,761 edges, 26 clusters, 31 flows**; earlier index on the pre-localization tree was 783 / 1,178 / 20 / 28.
 - Wiki generation (`gitnexus wiki`) was attempted with the OpenCode `hy4-flash` model:
   1. `--provider opencode` → failed: `opencode CLI exited with code 1: Unrecognized flag: --dir`.
   2. `--provider custom` direct → failed: `MissingSessionID` (needs `x-opencode-session`).
   3. Local proxy injecting session + Authorization, stream→SSE conversion → failed mid-run: `empty content from upstream` (reasoning model).
   4. Proxy with `max_tokens` floor 6000 + 3 retries → full-repo run walked every docs file under "Other"; stopped after 18 pages (8 module + 10 Other).
-  5. **Completed (v0.3.0):** committed proxy `scripts/opencode_proxy.py`; ran `gitnexus analyze` + `gitnexus wiki --concurrency 4` in a git-initialised docs-free temp copy (576 nodes / 951 edges / 26 clusters / 31 flows) → all **11 module pages** incl. `observability-and-langfuse-integration.md`; merged with 13 Other pages into `docs/wiki/` + curated `docs/wiki/README.md` index (generator index not emitted; curated index used). Markdown: 71 files checked, 0 problems. G-10 closed.
+  5. **Completed (v0.3.0, pre-localization):** committed proxy `scripts/opencode_proxy.py`; docs-free temp copy (576 nodes / 951 edges / 26 clusters / 31 flows) → 11 module pages + 13 Other pages merged into `docs/wiki/` with a curated index.
+  6. **English regenerated (v0.4.0):** docs-free temp copy of the English tree (579 nodes / 954 edges / 26 clusters / 31 flows) → 8 module pages + overview from the English run; 2 modules failed (`Target Application Runtime`, `Evaluation Scenarios and Suite Execution`) and were produced by translating/merging the pre-localization pages. `docs/wiki/` now holds **10 module pages + overview + curated index** (0 Chinese; markdown 58 files checked, 0 problems). G-10 closed.
 
 ## 9. Template pack sync
 
@@ -157,4 +159,4 @@ Compare: `baseline vs faulted` → exit 1, 6 scenario(s) regressed (S1, S2, S6, 
 
 - Real 30–100 human-labeled calibration and 300 real utterances (article's production definition) — **NOT VERIFIED**; only 30 synthetic/model-authored labels exist.
 - Production two-week measurement windows / recurrence in production — **NOT VERIFIED**.
-- GitNexus generator index for the wiki was not emitted (two-pass merge used; curated `docs/wiki/README.md` index instead) — single-pass full-repo wiki run not completed.
+- GitNexus generator index.html is not committed (curated `docs/wiki/README.md` index used); 2 of 10 English module pages were translated from pre-localization pages after the English module run failed them.

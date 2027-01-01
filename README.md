@@ -5,7 +5,7 @@ Data Flywheel: Using Trace and LLM-as-Judge to Make Agents More Accurate (source
 using a synthetic HR admin assistant (certificates / shuttle lookup) as the target and a real
 local Langfuse instance for trace and score storage.
 
-- **Repository:** [github.com/jeff-gitcode/langfuse-demo2](https://github.com/jeff-gitcode/langfuse-demo2) — hosted CI verified (runs `53133867976` on `c651fa0`, `53129458947` on `c233280`, `53126872624` on `252e41a`, `53125467597` on `185c885`).
+- **Repository:** [github.com/jeff-gitcode/langfuse-demo2](https://github.com/jeff-gitcode/langfuse-demo2) — hosted CI verified (runs `53142076396` on `89c6bb8` (English), `53133867976` on `c651fa0`, `53129458947`, `53126872624`, `53125467597`).
 - **Changelog:** [`CHANGELOG.md`](CHANGELOG.md) · **Generated wiki:** [`docs/wiki/README.md`](docs/wiki/README.md)
 - **Source requirements:** [`docs/input-requirements.md`](docs/input-requirements.md)
 - **Build contract:** [`docs/build-contract.md`](docs/build-contract.md)
@@ -151,8 +151,8 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 | Live Langfuse verify (`scripts/verify_langfuse.py`) | 16/16 traces confirmed (4 spans + 3 scores each) |
 | Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v2, dataset `hr-admin-flywheel` 16 items, experiment `fixed-rubric-20270101T124931Z` 16/16 passed |
 | Pipeline (`scripts/pipeline.py`) | `== pipeline passed ==`; suite/flywheel/fixes/calibration/regression all ok |
-| Markdown check (`scripts/check_markdown.py`) | 71 files checked, 3 `docs/pack/` copies skipped, 0 problems |
-| Hosted CI (GitHub Actions) | runs `53133867976` on `c651fa0` (114-test gate), `53129458947`, `53126872624`, `53125467597`: success |
+| Markdown check (`scripts/check_markdown.py`) | 58 files checked, 3 `docs/pack/` copies skipped, 0 problems |
+| Hosted CI (GitHub Actions) | runs `53142076396` on `89c6bb8` (English localization, 114-test gate), `53133867976`, `53129458947`, `53126872624`, `53125467597`: success |
 | Live-LLM regression compare (`--judge-mode llm`) | baseline 16/16, faulted 10/16 (6 regressed, compare exit 1), reverted 16/16 (exit 0) |
 | Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + label reviews (C7/C26/C28/C29): English fixture exact 0.8667 (26/30), within-1 0.9, 0 errors; residuals C12/C18/C26/C29 documented |
 | Rubric vs live LLM judge (`scripts/compare_judges.py`) | baseline: exact 87.5% / within-1 100% / pass agreement 100% (2 vs 2); fixed: exact 100% (16 vs 16) |
@@ -162,4 +162,4 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 - Deterministic local POC; synthetic data only. The live LLM judge is optional and not part of the offline gate.
 - Article's production definition (100 human-annotated judge samples, 300 real utterances, two-week windows) is **NOT VERIFIED** here; this POC uses 16 synthetic scenarios (one auto-ingested observed case) and 30 synthetic calibration samples (model-authored labels pending human review); a labeling queue/template is provided for real labels.
 - UI, browser E2E, report, video, and GIF layers are omitted and recorded as not applicable.
-- Hosted GitHub Actions CI is verified on `jeff-gitcode/langfuse-demo2` (runs `53133867976` on `c651fa0`, `53129458947`, `53126872624`, `53125467597`).
+- Hosted GitHub Actions CI is verified on `jeff-gitcode/langfuse-demo2` (runs `53142076396` on `89c6bb8`, `53133867976`, `53129458947`, `53126872624`, `53125467597`).

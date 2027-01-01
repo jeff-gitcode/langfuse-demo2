@@ -14,7 +14,7 @@
 ## NOT VERIFIED
 - Real 30–100 human-labeled judge calibration and 300 real utterances (article's production definition); 30 synthetic/model-authored labels exist and four calibration disagreements (C12/C18/C26/C29) remain documented.
 - Production two-week measurement windows / bad-case recurrence in production.
-- GitNexus generator index for the wiki (all 11 module pages + 13 Other pages published with a curated index; single-pass generator index not emitted); `codegraph_explore` MCP tool exposure (NV-5).
+- GitNexus generator index.html for the wiki (10 English module pages + overview published with a curated index; 2 module pages were translated from pre-localization pages after the English module run failed them); `codegraph_explore` MCP tool exposure (NV-5).
 - UI, browser E2E, Allure, report, video, GIF layers.
 
 Gap status vs the reference repo: [gap-analysis.md](gap-analysis.md).

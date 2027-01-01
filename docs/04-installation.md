@@ -16,7 +16,7 @@ Verify:
 ```bash
 uv run pytest -q                                      # observed: 108 passed
 uv run python scripts/probe_target.py                 # observed: 4/4 checks passed
-uv run python scripts/check_markdown.py               # observed: 71 files checked, 3 pack copies skipped, 0 problems
+uv run python scripts/check_markdown.py               # observed: 58 files checked, 3 pack copies skipped, 0 problems
 RESULTS_DIR=results/final bash scripts/run_evals.sh   # observed: == all demo gates passed ==
 ```
 
