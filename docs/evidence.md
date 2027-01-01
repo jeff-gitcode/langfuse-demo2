@@ -11,9 +11,9 @@ LANGFUSE_TRACING_ENABLED=0 RESULTS_DIR=results/final bash scripts/run_evals.sh
 Observed (exit 0):
 
 ```text
-112 passed in 4.52s
+114 passed in 13.02s
 target probe: 4/4 checks passed
-markdown check: 65 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
+markdown check: 71 file(s) checked, 3 pack copy(ies) skipped, 0 problem(s)
 { "variant": "fixed", "summary": { "total": 16, "passed": 16, "failed": 0 } }
 == data flywheel: baseline -> fixed ==
 baseline: 2/16 passed, 14 failed, pass_rate 0.125, avg intent_accuracy 2.31,
@@ -138,7 +138,8 @@ Compare: `baseline vs faulted` → exit 1, 6 scenario(s) regressed (S1, S2, S6, 
   1. `--provider opencode` → failed: `opencode CLI exited with code 1: Unrecognized flag: --dir`.
   2. `--provider custom` direct → failed: `MissingSessionID` (needs `x-opencode-session`).
   3. Local proxy injecting session + Authorization, stream→SSE conversion → failed mid-run: `empty content from upstream` (reasoning model).
-  4. Proxy with `max_tokens` floor 6000 + 3 retries → generation proceeded but walked every docs file under "Other" modules; stopped after 18 pages (~25 min). Published to `docs/wiki/` with `docs/wiki/README.md`; **Observability and Langfuse Integration** page + generator index not produced. Full wiki run **NOT VERIFIED**.
+  4. Proxy with `max_tokens` floor 6000 + 3 retries → full-repo run walked every docs file under "Other"; stopped after 18 pages (8 module + 10 Other).
+  5. **Completed (v0.3.0):** committed proxy `scripts/opencode_proxy.py`; ran `gitnexus analyze` + `gitnexus wiki --concurrency 4` in a git-initialised docs-free temp copy (576 nodes / 951 edges / 26 clusters / 31 flows) → all **11 module pages** incl. `observability-and-langfuse-integration.md`; merged with 13 Other pages into `docs/wiki/` + curated `docs/wiki/README.md` index (generator index not emitted; curated index used). Markdown: 71 files checked, 0 problems. G-10 closed.
 
 ## 9. Template pack sync
 
@@ -149,4 +150,4 @@ Compare: `baseline vs faulted` → exit 1, 6 scenario(s) regressed (S1, S2, S6, 
 
 - Real 30–100 human-labeled calibration and 300 real utterances (article's production 口径) — **NOT VERIFIED**; only 30 synthetic/model-authored labels exist.
 - Production two-week measurement windows / recurrence in production — **NOT VERIFIED**.
-- GitNexus wiki publication (see G-10 status in `docs/gap-analysis.md`) — **NOT VERIFIED** unless a wiki run completes and links validate.
+- GitNexus generator index for the wiki was not emitted (two-pass merge used; curated `docs/wiki/README.md` index instead) — single-pass full-repo wiki run not completed.

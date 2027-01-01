@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0 (2027-01-01)
+
+### Added
+- `scripts/run_batch_eval.py` — batch-evaluate a JSONL of real utterances with rubric/live judge, attribution, concurrency, and optional labeling-queue export; offline test with a 2-row fixture.
+- `scripts/recurrence_report.py` — bad-case/recurrence report over exported snapshots (`--from-export`, `--since/--until`) with optional Langfuse public API mode (`--langfuse`); offline test with before/after snapshots. Sample output: `results/sample/recurrence_flywheel.json`.
+- `scripts/opencode_proxy.py` — committed local proxy (session header, Authorization, stream→SSE, `max_tokens` floor/retries) used for GitNexus wiki generation.
+- GitNexus wiki completion from a docs-free temp copy: all 11 module pages incl. observability + 13 Other pages + curated index under `docs/wiki/`; markdown 71 files / 0 problems.
+
 ## v0.2.0 (2027-01-01)
 
 ### Added

@@ -1,7 +1,7 @@
 # System Architecture — `poc-data-flywheel` (Langfuse Data Flywheel POC)
 
 - **Method:** `jeff-explore-code-skill` `/gap`-style investigation using the installed `codegraph` CLI fallback (the skill/MCP is not installed here): `codegraph init --local-only -y .`, `codegraph sync .`, `codegraph explore "run_target judge_output attribute_failure run_flywheel" -p .`, `codegraph explore "run_suite make_case_for evaluate_case" -p .`, `codegraph explore "propose_fix compare_judges calibrate_judge auto_add_regression" -p .`, plus file:line reads and git history.
-- **Observed index:** codegraph 1.6.4 / `node:sqlite`: 45 files, 436 nodes, 912 edges; GitNexus 1.6.12: 783 nodes, 1,178 edges, 20 clusters, 28 flows (indexed commit `185c885`). **NOT VERIFIED:** `codegraph_explore` MCP tool exposure (see `docs/not-verified-fix-plan.md` NV-5), GitNexus wiki publication (NV-4); PRs verified empty (`gh pr list` → `[]`), `git blame` verified, GitNexus per-repo impact/context/query verified.
+- **Observed index:** codegraph 1.6.4 / `node:sqlite`: 45 files, 436 nodes, 912 edges; GitNexus 1.6.12: 783 nodes, 1,178 edges, 20 clusters, 28 flows (indexed commit `185c885`). **NOT VERIFIED:** `codegraph_explore` MCP tool exposure (see `docs/not-verified-fix-plan.md` NV-5), real human labels / production windows; PRs verified empty (`gh pr list` → `[]`), `git blame` verified, GitNexus per-repo impact/context/query verified, wiki 11 module pages published under `docs/wiki/`.
 - **Evidence basis:** observed local runs recorded in `docs/evidence.md` (2027-01-01); inference is labelled as such.
 
 ## Part I — System Architecture

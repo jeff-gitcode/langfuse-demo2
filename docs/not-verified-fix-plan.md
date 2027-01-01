@@ -19,8 +19,8 @@
 | ID | Item | Source evidence | Type | Owner | Effort | Priority |
 |---|---|---|---|---|---|---|
 | NV-1 | Real 30–100 human-labeled judge calibration | `docs/calibration.md:51`, `docs/evidence.md:150`, `README.md:153` | External data (labels) | user + agent | S–M after data | P0 (value) |
-| NV-2 | 300 real-utterance evaluation (production 口径) | `docs/input-requirements.md:50`, `docs/09-evidence.md:21` | External data + small script | agent (script) + user (data) | M | P1 |
-| NV-3 | Production two-week windows / bad-case recurrence | `docs/evidence.md:151`, `README.md:153` | Deployed traffic + time | user (deploy) + agent (report script) | M + 2 weeks | P2 |
+| NV-2 | 300 real-utterance evaluation (production 口径) | `docs/input-requirements.md:50`, `docs/09-evidence.md:21` | **Tooling DONE (v0.3.0)** — `scripts/run_batch_eval.py` + offline test; awaits real utterances | user (data) | M | P1 |
+| NV-3 | Production two-week windows / bad-case recurrence | `docs/evidence.md:151`, `README.md:153` | **Tooling DONE (v0.3.0)** — `scripts/recurrence_report.py` + offline test + sample; awaits deployed traffic | user (deploy) + agent | M + 2 weeks | P2 |
 | NV-4 | Full GitNexus wiki run (observability module page + generator index) | `docs/wiki/README.md:6`, `docs/evidence.md:141`, `docs/gap-analysis.md:45` | Local tooling | agent | M (~15 min runtime) | P1 |
 | NV-5 | `codegraph_explore` MCP tool not exposed in harness | `docs/system-architecture.md:3`, `docs/gap-analysis.md:7` | Environment/editor configuration | user (editor restart) / agent (config) | S | P1 |
 | SC-* | Stale NOT VERIFIED claims in docs after P3 (listed §2) | `docs/10-limits.md:12`, `docs/11-quality-checklist.md:20-21`, `docs/build-contract.md:58`, `docs/system-architecture.md:112-119`, `docs/framework-notes.md:38` | Doc correction | agent | XS | P0 (applied now) |
@@ -60,10 +60,10 @@
 - New `scripts/run_batch_eval.py --input <jsonl> --variant fixed --judge-mode rubric|llm --workers 4 --out results/batch/eval.json` (offline-testable with a fixture, concurrency like `prepare_regression_demo.py --judge-mode llm`).
 - Report states sample range (N real utterances), metric definition (exact/within-1, pass rate, avg scores), before/after or baseline/fixed where applicable, statistical window, boundary (e.g. "不含落户/担保咨询" if excluded).
 **Steps:**
-1. Add `scripts/run_batch_eval.py` + `tests/test_tooling.py` smoke with a 2-row fixture.
+1. [DONE v0.3.0] Added `scripts/run_batch_eval.py` + offline fixture test (`tests/test_tooling.py::test_run_batch_eval_rubric`).
 2. Run on 300 real utterances (or the subset available, e.g. 50, labelled as partial) with rubric and optionally live judge.
 3. Add result summary to `docs/evidence.md` and refresh `README.md` production-口径 line.
-**Effort:** M; script can be built before data arrives.
+**Effort:** M; script built and tested; only data remains.
 
 ### NV-3 — Production two-week windows / bad-case recurrence
 
@@ -72,10 +72,10 @@
 - New `scripts/recurrence_report.py --since <date> --until <date> --langfuse` (or `--from-export`) computing: traces total, bad-case rate (judge score < threshold), root-cause counts, recurrence rate for fixed case types across the window, using Langfuse public API (`/api/public/traces` + scores) or exported JSON.
 - Two-week report with 口径 in `docs/evidence.md`; windows and traffic source recorded; NOT VERIFIED remains until real traffic exists.
 **Steps:**
-1. Build `scripts/recurrence_report.py` with offline fixture test (reuse `results/live/regression-llm/*.json` or sample traces export); document command in `docs/demo-runbook.md`.
+1. [DONE v0.3.0] Built `scripts/recurrence_report.py` (`--from-export` + `--langfuse`) with offline fixture test; sample `results/sample/recurrence_flywheel.json`.
 2. Deploy/turn on `LANGFUSE_TRACING_ENABLED=1` for the POC target (or a staging shadow); ensure sessions/user IDs pseudonymized.
 3. Collect two weeks; run report; update `docs/evidence.md` §10 and `docs/10-limits.md`.
-**Effort:** M code + 2-week data window.
+**Effort:** script done; 2-week data window remains.
 
 ### NV-4 — Finish GitNexus wiki (observability page + generator index)
 
@@ -83,10 +83,10 @@
 **Acceptance:**
 - `docs/wiki/` contains all 10 module pages (incl. `observability-and-langfuse-integration.md`) plus a generator index (or our index explicitly linked from `docs/wiki/README.md`); `scripts/check_markdown.py` → 0 problems; `docs/gap-analysis.md` G-10 → CLOSED; evidence §8 updated.
 **Steps:**
-1. Commit the working proxy as `scripts/opencode_proxy.py` (start/stop via PID file; env from `.env`).
-2. Generate module pages without the "Other" docs walk: copy repo to a temp dir excluding `docs/` (keep source/tests/scripts/prompts) → `gitnexus analyze .` → `gitnexus wiki --provider custom --base-url http://127.0.0.1:8787/v1 ... --concurrency 4` → ~10 pages ≈ 10–15 min.
-3. Copy missing module page(s) into `docs/wiki/`; de-duplicate repeated H1; merge/refresh `docs/wiki/README.md` index with links to all 10 module pages + keep existing 18 pages.
-4. Run markdown check; commit.
+1. [DONE v0.3.0] Committed proxy as `scripts/opencode_proxy.py`.
+2. [DONE] Generated module pages from a docs-free git-initialised temp copy (`/tmp/wiki-repo`, `gitnexus analyze` + `gitnexus wiki --concurrency 4`).
+3. [DONE] Copied new module page(s) into `docs/wiki/` and refreshed `docs/wiki/README.md` (10 module pages + index + 10 existing Other pages); markdown check validated.
+4. [DONE] G-10 closed; evidence updated.
 **Fallback:** if the temp-copy run fails, keep current 18 pages and mark G-10 partial/NOT VERIFIED with the observed reason.
 
 ### NV-5 — Expose `codegraph_explore` MCP tool

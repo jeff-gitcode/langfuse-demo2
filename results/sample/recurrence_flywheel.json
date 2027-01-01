@@ -1,0 +1,45 @@
+{
+  "generated_at": "2027-01-01T11:22:18.586666+00:00",
+  "window": {
+    "since": null,
+    "until": null
+  },
+  "definitions": {
+    "bad_case_rate": "failed scenarios / total scenarios in the window",
+    "recurrence_rate": "bad cases in the last snapshot whose root cause appeared in the first snapshot / first-snapshot bad cases",
+    "root_cause_source": "attribution.root_cause (or trace metadata root_cause for --langfuse)"
+  },
+  "totals": {
+    "snapshots": 2,
+    "total": 32,
+    "passed": 18,
+    "failed": 14,
+    "bad_case_rate": 0.4375
+  },
+  "recurrence_rate": 0.0,
+  "snapshots": [
+    {
+      "source": "results/final/flywheel/baseline.json",
+      "timestamp": "2027-01-01T11:17:23.262008+00:00",
+      "total": 16,
+      "passed": 2,
+      "failed": 14,
+      "bad_case_rate": 0.875,
+      "root_cause_counts": {
+        "routing_error": 1,
+        "retrieval_miss": 5,
+        "slot_stuck": 6,
+        "prompt_ambiguity": 2
+      }
+    },
+    {
+      "source": "results/final/flywheel/fixed.json",
+      "timestamp": "2027-01-01T11:17:23.370853+00:00",
+      "total": 16,
+      "passed": 16,
+      "failed": 0,
+      "bad_case_rate": 0.0,
+      "root_cause_counts": {}
+    }
+  ]
+}

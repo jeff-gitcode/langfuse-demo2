@@ -88,6 +88,13 @@ Single-entry pipeline:
 uv run python scripts/pipeline.py --out-dir results/pipeline   # observed: == pipeline passed == (7 sub-steps, ~10s)
 ```
 
+Batch evaluation and recurrence report (NV-2 / NV-3 tooling):
+
+```bash
+uv run python scripts/run_batch_eval.py --input data/utterances.jsonl --judge-mode rubric --workers 4 --out results/batch/eval.json
+uv run python scripts/recurrence_report.py --from-export results/final/flywheel/baseline.json results/final/flywheel/fixed.json --out results/recurrence/report.json
+```
+
 Fix proposals and auto-regression:
 
 ```bash
@@ -124,6 +131,9 @@ uv run python scripts/auto_add_regression.py     # validates observed bad cases 
 | `.claude/commands/`, `.opencode/commands/` | Adopted slash commands (`build-poc-from-scratch.md`, `reuse-poc-template.md`) adapted to pack location |
 | `skills/data-flywheel/` | Repo-local skill for extending the target/flywheel/judge/regression workflow |
 | `scripts/pipeline.py` | Single-entry pipeline: suite → flywheel → fixes → calibration → regression, prints `== pipeline passed ==` |
+| `scripts/run_batch_eval.py` | Batch-evaluate real utterances JSONL with judge + attribution (`--judge-mode rubric\|llm`, `--workers`, optional `--emit-labeling-queue`) |
+| `scripts/recurrence_report.py` | Bad-case/recurrence report over exported snapshots (`--from-export`) or Langfuse traces (`--langfuse --since --until`) |
+| `scripts/opencode_proxy.py` | Local session/SSE proxy used by GitNexus wiki against OpenCode |
 
 ## Observed local verification
 
@@ -131,7 +141,7 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 
 | Check | Observed result |
 |---|---|
-| `uv run pytest -q` | `112 passed`; exit 0 |
+| `uv run pytest -q` | `114 passed`; exit 0 |
 | `uv run python scripts/probe_target.py` | `target probe: 4/4 checks passed`; exit 0 |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `== all demo gates passed ==`; suite `16/16` |
 | Flywheel baseline → fixed | baseline `2/16` passed, 14 bad cases (routing 1, retrieval 5, slot 6, prompt 2); fixed `16/16` passed |
@@ -141,7 +151,7 @@ Environment: Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0, Langfuse server
 | Live Langfuse verify (`scripts/verify_langfuse.py`) | 16/16 traces confirmed (4 spans + 3 scores each) |
 | Langfuse prompt/dataset/experiment (`scripts/sync_langfuse.py`) | prompt `hr-admin-judge` v1, dataset `hr-admin-flywheel` 16 items, experiment 16/16 passed |
 | Pipeline (`scripts/pipeline.py`) | `== pipeline passed ==`; suite/flywheel/fixes/calibration/regression all ok |
-| Markdown check (`scripts/check_markdown.py`) | 65 files checked, 3 `docs/pack/` copies skipped, 0 problems |
+| Markdown check (`scripts/check_markdown.py`) | 71 files checked, 3 `docs/pack/` copies skipped, 0 problems |
 | Hosted CI (GitHub Actions) | runs `53129458947` on `c233280`, `53126872624` on `252e41a`, `53125467597` on `185c885`: success (`offline` job: sync, 112-test gate, probe, markdown) |
 | Live-LLM regression compare (`--judge-mode llm`) | baseline 16/16, faulted 10/16 (6 regressed, compare exit 1), reverted 16/16 (exit 0) |
 | Live LLM judge calibration (`scripts/calibrate_judge.py --mode llm`) | prompt v3 + label reviews (C7/C26/C29): exact 0.9667 (29/30), 0 errors; residual C12 documented |
